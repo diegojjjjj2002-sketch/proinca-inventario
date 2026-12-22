@@ -3,247 +3,179 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PROINCA 2011 C.A. — Inventario & Compras</title>
+  <title>PROINCA 2011 C.A. — Inventario</title>
   <meta name="theme-color" content="#0b2d71" />
   <link rel="manifest" href="manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            proinca: {
-              navy: '#0b2d71',
-              cyan: '#00a8e8',
-              dark: '#071d4a'
-            }
-          }
-        }
-      }
+      darkMode: 'class'
     };
   </script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen antialiased">
 
-  <!-- PANTALLA DE LOGIN -->
-  <div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#071d4a] via-[#0b2d71] to-[#0077b6]">
-    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl p-8 border border-white/10">
-      <div class="text-center mb-6">
-        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[#0b2d71] text-white text-2xl font-black mb-3 shadow-lg shadow-[#0b2d71]/40">
-          P
-        </div>
-        <h1 class="text-2xl font-extrabold text-[#0b2d71] dark:text-white tracking-tight">PROINCA 2011 C.A.</h1>
-        <p class="text-xs font-semibold uppercase tracking-widest text-[#00a8e8] mt-0.5">Control de Inventario & Compras</p>
+  <!-- LOGIN MINIMALISTA -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-7">
+      <div class="mb-6">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">PROINCA 2011 C.A.</p>
+        <h1 class="text-xl font-bold text-slate-900 dark:text-white mt-0.5">Iniciar sesión</h1>
       </div>
 
       <form id="login-form" class="space-y-4">
         <div>
-          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Correo electrónico</label>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Correo</label>
           <input type="email" id="login-email" required placeholder="usuario@proinca.com"
-            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#00a8e8]" />
+            class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent focus:outline-none focus:border-[#0b2d71] dark:focus:border-[#00a8e8]" />
         </div>
         <div>
-          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Contraseña</label>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Contraseña</label>
           <input type="password" id="login-password" required placeholder="••••••••"
-            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#00a8e8]" />
+            class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent focus:outline-none focus:border-[#0b2d71] dark:focus:border-[#00a8e8]" />
         </div>
-        <p id="login-error" class="text-red-500 text-sm hidden"></p>
+        <p id="login-error" class="text-xs text-red-600 hidden"></p>
         <button type="submit"
-          class="w-full py-3 bg-[#0b2d71] hover:bg-[#071d4a] text-white font-semibold rounded-xl transition shadow-md shadow-[#0b2d71]/30">
-          Iniciar sesión
+          class="w-full py-2.5 text-sm font-semibold rounded-xl bg-[#0b2d71] hover:bg-[#071d4a] text-white transition">
+          Entrar
         </button>
       </form>
     </div>
   </div>
 
-  <!-- APLICACIÓN PRINCIPAL -->
+  <!-- APP -->
   <div id="app-view" class="hidden min-h-screen flex flex-col">
-    <!-- Barra superior -->
-    <header class="bg-gradient-to-r from-[#071d4a] via-[#0b2d71] to-[#0d3b8e] text-white sticky top-0 z-30 shadow-lg">
-      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center font-black text-lg text-[#00d4ff]">
-            P
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h1 class="font-extrabold text-base sm:text-lg leading-tight tracking-tight">PROINCA 2011 C.A.</h1>
-              <span class="hidden sm:inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#00a8e8]/25 text-[#7ee8ff] border border-[#00a8e8]/40">PWA</span>
-            </div>
-            <p id="user-email-display" class="text-xs text-blue-200"></p>
+    <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-sm sm:text-base text-[#0b2d71] dark:text-white truncate">PROINCA 2011 C.A.</span>
+            <span class="hidden sm:inline text-xs text-slate-400 truncate" id="user-email-display"></span>
           </div>
         </div>
 
-        <div class="flex items-center gap-2">
-          <button onclick="alternarTema()" title="Cambiar tema claro/oscuro"
-            class="px-3 py-2 text-xs bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl transition">
-            <i id="icono-tema" class="fa-solid fa-moon"></i>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button onclick="alternarTema()" title="Tema"
+            class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <i id="icono-tema" class="fa-solid fa-moon text-xs"></i>
           </button>
           <button onclick="exportarCSV()"
-            class="px-3 py-2 text-xs bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl font-medium transition">
-            <i class="fa-solid fa-file-csv mr-1"></i>CSV
+            class="px-3 h-9 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            CSV
           </button>
           <button onclick="abrirModalSolicitud()"
-            class="px-3 py-2 text-xs bg-[#00a8e8] hover:bg-sky-500 text-white rounded-xl font-bold transition shadow-sm">
-            <i class="fa-solid fa-file-circle-plus mr-1"></i>Solicitar Compra
+            class="px-3 h-9 rounded-xl border border-[#0b2d71]/20 dark:border-[#00a8e8]/30 text-xs font-semibold text-[#0b2d71] dark:text-[#00a8e8] hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            Solicitar
           </button>
           <button onclick="abrirModalProducto()"
-            class="px-3.5 py-2 text-xs bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-bold transition shadow-sm">
-            <i class="fa-solid fa-plus mr-1"></i>Nuevo Producto
+            class="px-3.5 h-9 rounded-xl bg-[#0b2d71] hover:bg-[#071d4a] text-white text-xs font-semibold transition">
+            + Producto
           </button>
           <button onclick="cerrarSesion()" title="Cerrar sesión"
-            class="px-3 py-2 text-xs bg-white/10 hover:bg-red-500/80 rounded-xl transition">
-            <i class="fa-solid fa-right-from-bracket"></i>
+            class="w-9 h-9 rounded-xl text-slate-500 hover:text-red-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <i class="fa-solid fa-right-from-bracket text-xs"></i>
           </button>
         </div>
       </div>
 
-      <!-- Pestañas -->
-      <div class="max-w-7xl mx-auto px-4 flex gap-6 text-sm font-semibold border-t border-white/10 overflow-x-auto">
+      <nav class="max-w-7xl mx-auto px-4 flex gap-6 text-xs sm:text-sm font-medium">
         <button id="tab-inventario" onclick="cambiarVista('inventario')"
-          class="py-2.5 border-b-2 border-[#00d4ff] text-white whitespace-nowrap flex items-center">
-          <i class="fa-solid fa-boxes-stacked mr-2 text-[#00d4ff]"></i>Inventario
+          class="py-2.5 border-b-2 border-[#0b2d71] dark:border-[#00a8e8] text-[#0b2d71] dark:text-[#00a8e8] whitespace-nowrap">
+          Inventario
         </button>
         <button id="tab-solicitudes" onclick="cambiarVista('solicitudes')"
-          class="py-2.5 border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap flex items-center gap-2">
-          <span><i class="fa-solid fa-clipboard-list mr-1.5"></i>Solicitudes de Compra</span>
-          <span id="badge-solicitudes" class="hidden px-2 py-0.5 text-[11px] font-extrabold rounded-full bg-amber-400 text-slate-950">0</span>
+          class="py-2.5 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap flex items-center gap-1.5">
+          <span>Solicitudes</span>
+          <span id="badge-solicitudes" class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800">0</span>
         </button>
         <button id="tab-historial" onclick="cambiarVista('historial')"
-          class="py-2.5 border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap flex items-center">
-          <i class="fa-solid fa-clock-rotate-left mr-2"></i>Historial de Movimientos
+          class="py-2.5 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap">
+          Historial
         </button>
-      </div>
+      </nav>
     </header>
 
-    <!-- CONTENIDO: INVENTARIO -->
-    <main id="seccion-inventario" class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
-      <!-- KPIs Interactivos -->
-      <section class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+    <!-- INVENTARIO -->
+    <main id="seccion-inventario" class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-5">
+      <section class="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <div onclick="filtrarPorEstado('TODOS')" id="card-TODOS"
-          class="kpi-card cursor-pointer bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm ring-2 ring-[#0b2d71] dark:ring-[#00a8e8] transition hover:-translate-y-0.5">
-          <div class="flex items-center justify-between">
-            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total Productos</p>
-            <span class="w-8 h-8 rounded-lg bg-[#0b2d71]/10 dark:bg-[#00a8e8]/15 text-[#0b2d71] dark:text-[#00a8e8] flex items-center justify-center text-sm">
-              <i class="fa-solid fa-cubes"></i>
-            </span>
-          </div>
-          <p id="stat-total" class="text-3xl font-extrabold text-slate-800 dark:text-white mt-2">0</p>
-          <p class="text-[11px] text-slate-400 mt-1">Clic para ver todos</p>
+          class="kpi-card cursor-pointer bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 ring-2 ring-[#0b2d71] dark:ring-[#00a8e8]">
+          <p class="text-xs text-slate-500">Total</p>
+          <p id="stat-total" class="text-2xl font-bold mt-1">0</p>
         </div>
-
         <div onclick="filtrarPorEstado('BAJO')" id="card-BAJO"
-          class="kpi-card cursor-pointer bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm transition hover:-translate-y-0.5">
+          class="kpi-card cursor-pointer bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
           <div class="flex items-center justify-between">
-            <p class="text-xs font-semibold text-red-600 dark:text-red-400 flex items-center gap-1.5">
-              Stock Bajo
-              <span id="dot-bajo" class="hidden w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+            <p class="text-xs text-red-600 dark:text-red-400 flex items-center gap-1.5">
+              Stock bajo <span id="dot-bajo" class="hidden w-1.5 h-1.5 rounded-full bg-red-500"></span>
             </p>
-            <span class="w-8 h-8 rounded-lg bg-red-500/10 text-red-500 flex items-center justify-center text-sm">
-              <i class="fa-solid fa-triangle-exclamation"></i>
-            </span>
+            <span id="pct-bajo" class="text-[11px] text-slate-400">0%</span>
           </div>
-          <div class="flex items-baseline justify-between mt-2">
-            <p id="stat-bajo" class="text-3xl font-extrabold text-red-600 dark:text-red-400">0</p>
-            <span id="pct-bajo" class="text-xs font-bold text-red-500">0%</span>
-          </div>
-          <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
-            <div id="bar-bajo" class="bg-red-500 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+          <p id="stat-bajo" class="text-2xl font-bold text-red-600 dark:text-red-400 mt-1">0</p>
+          <div class="w-full bg-slate-100 dark:bg-slate-800 h-1 rounded-full mt-2 overflow-hidden">
+            <div id="bar-bajo" class="bg-red-500 h-1 rounded-full" style="width:0%"></div>
           </div>
         </div>
-
         <div onclick="filtrarPorEstado('OPTIMO')" id="card-OPTIMO"
-          class="kpi-card cursor-pointer bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm transition hover:-translate-y-0.5">
+          class="kpi-card cursor-pointer bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
           <div class="flex items-center justify-between">
-            <p class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Stock Óptimo</p>
-            <span class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-sm">
-              <i class="fa-solid fa-circle-check"></i>
-            </span>
+            <p class="text-xs text-emerald-600 dark:text-emerald-400">Óptimo</p>
+            <span id="pct-optimo" class="text-[11px] text-slate-400">0%</span>
           </div>
-          <div class="flex items-baseline justify-between mt-2">
-            <p id="stat-optimo" class="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">0</p>
-            <span id="pct-optimo" class="text-xs font-bold text-emerald-500">0%</span>
-          </div>
-          <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
-            <div id="bar-optimo" class="bg-emerald-500 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+          <p id="stat-optimo" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">0</p>
+          <div class="w-full bg-slate-100 dark:bg-slate-800 h-1 rounded-full mt-2 overflow-hidden">
+            <div id="bar-optimo" class="bg-emerald-500 h-1 rounded-full" style="width:0%"></div>
           </div>
         </div>
-
         <div onclick="filtrarPorEstado('EXCESO')" id="card-EXCESO"
-          class="kpi-card cursor-pointer bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm transition hover:-translate-y-0.5">
+          class="kpi-card cursor-pointer bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
           <div class="flex items-center justify-between">
-            <p class="text-xs font-semibold text-amber-600 dark:text-amber-400">Exceso Stock</p>
-            <span class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center text-sm">
-              <i class="fa-solid fa-arrow-up-from-bracket"></i>
-            </span>
+            <p class="text-xs text-amber-600 dark:text-amber-400">Exceso</p>
+            <span id="pct-exceso" class="text-[11px] text-slate-400">0%</span>
           </div>
-          <div class="flex items-baseline justify-between mt-2">
-            <p id="stat-exceso" class="text-3xl font-extrabold text-amber-600 dark:text-amber-400">0</p>
-            <span id="pct-exceso" class="text-xs font-bold text-amber-500">0%</span>
-          </div>
-          <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
-            <div id="bar-exceso" class="bg-amber-500 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+          <p id="stat-exceso" class="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1">0</p>
+          <div class="w-full bg-slate-100 dark:bg-slate-800 h-1 rounded-full mt-2 overflow-hidden">
+            <div id="bar-exceso" class="bg-amber-500 h-1 rounded-full" style="width:0%"></div>
           </div>
         </div>
-
-        <div class="col-span-2 lg:col-span-1 bg-gradient-to-br from-[#0b2d71] to-[#0077b6] text-white p-4 rounded-2xl shadow-md flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <p class="text-xs font-semibold text-blue-100">Valor Inventario</p>
-            <i class="fa-solid fa-sack-dollar text-[#7ee8ff]"></i>
-          </div>
-          <p id="stat-valor" class="text-2xl font-extrabold mt-2">$0.00</p>
-          <p class="text-[11px] text-blue-200 mt-1">Costo total en almacén</p>
+        <div class="col-span-2 lg:col-span-1 bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+          <p class="text-xs text-slate-500">Valor almacén</p>
+          <p id="stat-valor" class="text-2xl font-bold text-[#0b2d71] dark:text-[#00a8e8] mt-1">$0.00</p>
         </div>
       </section>
 
-      <!-- Barra de búsqueda, filtros y selector de vista -->
-      <section class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row gap-3 items-stretch md:items-center">
-        <div class="relative flex-1">
-          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
-          <input type="text" id="buscador" oninput="renderizarProductos()"
-            placeholder="Buscar por nombre, código SKU, marca o ubicación..."
-            class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#00a8e8]" />
-        </div>
+      <section class="flex flex-col md:flex-row gap-2.5 items-stretch md:items-center">
+        <input type="text" id="buscador" oninput="renderizarProductos()" placeholder="Buscar producto, SKU, marca o ubicación..."
+          class="flex-1 px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:outline-none focus:border-[#0b2d71]" />
         <select id="filtro-categoria" onchange="renderizarProductos()"
-          class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#00a8e8]">
+          class="px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
           <option value="TODAS">Todas las categorías</option>
         </select>
         <select id="filtro-estado" onchange="filtrarPorEstado(this.value)"
-          class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#00a8e8]">
+          class="px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
           <option value="TODOS">Todos los estados</option>
-          <option value="BAJO">Stock Bajo</option>
-          <option value="OPTIMO">Stock Óptimo</option>
-          <option value="EXCESO">Exceso de Stock</option>
+          <option value="BAJO">Stock bajo</option>
+          <option value="OPTIMO">Óptimo</option>
+          <option value="EXCESO">Exceso</option>
         </select>
-
-        <!-- Toggle Tarjetas / Tabla -->
-        <div class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700 self-start md:self-auto">
-          <button id="btn-vista-tarjetas" onclick="cambiarModoVisualizacion('tarjetas')"
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-[#0b2d71] dark:text-white shadow-sm transition">
-            <i class="fa-solid fa-grip mr-1"></i>Tarjetas
-          </button>
-          <button id="btn-vista-tabla" onclick="cambiarModoVisualizacion('tabla')"
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition">
-            <i class="fa-solid fa-table-list mr-1"></i>Tabla
-          </button>
+        <div class="flex rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-0.5 self-start md:self-auto">
+          <button id="btn-vista-tarjetas" onclick="cambiarModoVisualizacion('tarjetas')" class="px-3 py-1.5 text-xs rounded-lg">Tarjetas</button>
+          <button id="btn-vista-tabla" onclick="cambiarModoVisualizacion('tabla')" class="px-3 py-1.5 text-xs rounded-lg">Tabla</button>
         </div>
       </section>
 
-      <!-- Grid de productos -->
-      <section id="grid-productos" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></section>
+      <section id="grid-productos" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></section>
 
-      <!-- Vista de Tabla de productos -->
-      <section id="tabla-productos-contenedor" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <section id="tabla-productos-contenedor" class="hidden bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 text-xs uppercase border-b border-slate-200 dark:border-slate-800">
+            <thead class="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500">
               <tr>
                 <th class="px-4 py-3">Producto</th>
                 <th class="px-4 py-3">Categoría / Ubicación</th>
-                <th class="px-4 py-3">Stock Actual</th>
+                <th class="px-4 py-3">Stock</th>
                 <th class="px-4 py-3">Mín / Máx</th>
                 <th class="px-4 py-3">Estado</th>
                 <th class="px-4 py-3 text-right">Acciones</th>
@@ -254,60 +186,48 @@
         </div>
       </section>
 
-      <div id="sin-productos" class="hidden text-center py-16 text-slate-400">
-        <i class="fa-solid fa-box-open text-5xl mb-3 opacity-50"></i>
-        <p class="text-lg font-medium">No se encontraron productos</p>
-      </div>
+      <div id="sin-productos" class="hidden text-center py-16 text-sm text-slate-400">No se encontraron productos.</div>
     </main>
 
-    <!-- CONTENIDO: SOLICITUDES DE COMPRA -->
+    <!-- SOLICITUDES -->
     <main id="seccion-solicitudes" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-5">
-      <section class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-        <div class="flex flex-col sm:flex-row gap-3 flex-1">
-          <div class="relative flex-1">
-            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
-            <input type="text" id="buscador-solicitudes" oninput="renderizarSolicitudes()"
-              placeholder="Buscar por material, obra, solicitante o tienda..."
-              class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#00a8e8]" />
-          </div>
+      <section class="flex flex-col md:flex-row gap-2.5 items-stretch md:items-center justify-between">
+        <div class="flex flex-col sm:flex-row gap-2.5 flex-1">
+          <input type="text" id="buscador-solicitudes" oninput="renderizarSolicitudes()" placeholder="Buscar material, obra o solicitante..."
+            class="flex-1 px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900" />
           <select id="filtro-estado-solicitud" onchange="renderizarSolicitudes()"
-            class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#00a8e8]">
-            <option value="TODAS">Todos los estados</option>
+            class="px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+            <option value="TODAS">Todos</option>
             <option value="PENDIENTE">Pendientes</option>
-            <option value="EN_REVISION">En Revisión</option>
+            <option value="EN_REVISION">En revisión</option>
             <option value="COMPRADO">Comprados</option>
             <option value="ENTREGADO">Entregados</option>
             <option value="RECHAZADO">Rechazados</option>
           </select>
         </div>
-        <button onclick="abrirModalSolicitud()"
-          class="px-4 py-2.5 text-sm bg-[#0b2d71] hover:bg-[#071d4a] dark:bg-[#00a8e8] dark:hover:bg-sky-500 text-white rounded-xl font-bold transition shadow-sm whitespace-nowrap">
-          <i class="fa-solid fa-plus mr-1.5"></i>Nueva Solicitud
+        <button onclick="abrirModalSolicitud()" class="px-4 py-2 text-sm rounded-xl bg-[#0b2d71] text-white font-medium whitespace-nowrap">
+          Nueva solicitud
         </button>
       </section>
 
-      <section id="grid-solicitudes" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></section>
-
-      <div id="sin-solicitudes" class="hidden text-center py-16 text-slate-400">
-        <i class="fa-solid fa-clipboard-check text-5xl mb-3 opacity-50"></i>
-        <p class="text-lg font-medium">No hay solicitudes de compra registradas</p>
-      </div>
+      <section id="grid-solicitudes" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></section>
+      <div id="sin-solicitudes" class="hidden text-center py-16 text-sm text-slate-400">No hay solicitudes.</div>
     </main>
 
-    <!-- CONTENIDO: HISTORIAL -->
+    <!-- HISTORIAL -->
     <main id="seccion-historial" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-6">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 text-xs uppercase border-b border-slate-200 dark:border-slate-800">
+            <thead class="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500">
               <tr>
                 <th class="px-4 py-3">Fecha</th>
                 <th class="px-4 py-3">Producto</th>
                 <th class="px-4 py-3">Tipo</th>
                 <th class="px-4 py-3">Cantidad</th>
-                <th class="px-4 py-3">Stock Antes → Después</th>
+                <th class="px-4 py-3">Antes → Después</th>
                 <th class="px-4 py-3">Usuario</th>
-                <th class="px-4 py-3">Motivo / Obra</th>
+                <th class="px-4 py-3">Motivo</th>
               </tr>
             </thead>
             <tbody id="tabla-historial" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
@@ -317,47 +237,37 @@
     </main>
   </div>
 
-  <!-- MODAL CREAR / EDITAR PRODUCTO -->
-  <div id="modal-producto" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800">
-      <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center sticky top-0 bg-white dark:bg-slate-900 z-10">
-        <h2 id="modal-producto-titulo" class="font-bold text-lg text-[#0b2d71] dark:text-white">Nuevo Producto</h2>
-        <button onclick="cerrarModalProducto()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><i class="fa-solid fa-xmark text-xl"></i></button>
+  <!-- MODAL PRODUCTO -->
+  <div id="modal-producto" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto border border-slate-200 dark:border-slate-800">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center sticky top-0 bg-white dark:bg-slate-900 z-10">
+        <h2 id="modal-producto-titulo" class="font-semibold text-base">Nuevo Producto</h2>
+        <button onclick="cerrarModalProducto()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
       </div>
-
       <form id="form-producto" class="p-5 space-y-4">
         <input type="hidden" id="prod-id" />
         <input type="hidden" id="prod-foto-actual" />
-
-        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-          <img id="preview-foto" src="https://placehold.co/120x120/e2e8f0/64748b?text=Sin+Foto"
-            class="w-24 h-24 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
+        <div class="flex items-center gap-4">
+          <img id="preview-foto" src="https://placehold.co/120x120/e2e8f0/64748b?text=Foto" class="w-20 h-20 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
           <div class="flex-1 space-y-2">
-            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300">Foto del producto</label>
-            <input type="file" id="prod-foto" accept="image/*" onchange="previsualizarFoto(event)"
-              class="block w-full text-sm text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-[#0b2d71]/10 file:text-[#0b2d71] dark:file:bg-[#00a8e8]/20 dark:file:text-[#00a8e8] hover:file:bg-[#0b2d71]/20" />
-            <button type="button" id="btn-ia-producto" onclick="analizarFotoConIA('producto')"
-              class="px-3.5 py-1.5 text-xs font-bold bg-gradient-to-r from-[#0b2d71] to-[#00a8e8] hover:opacity-95 text-white rounded-xl shadow-sm transition">
-              <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Autocompletar con IA
+            <input type="file" id="prod-foto" accept="image/*" onchange="previsualizarFoto(event)" class="block w-full text-xs text-slate-500" />
+            <button type="button" id="btn-ia-producto" onclick="analizarFotoConIA('producto')" class="px-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800">
+              Autocompletar con IA
             </button>
           </div>
         </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Nombre del producto *</label>
-            <input type="text" id="prod-nombre" required placeholder="Ej: Taladro Percutor 1/2"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white" />
+            <label class="block text-xs text-slate-500 mb-1">Nombre *</label>
+            <input type="text" id="prod-nombre" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Código / SKU</label>
-            <input type="text" id="prod-codigo" placeholder="Ej: HER-001"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white" />
+            <label class="block text-xs text-slate-500 mb-1">Código / SKU</label>
+            <input type="text" id="prod-codigo" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Categoría</label>
-            <input type="text" id="prod-categoria" list="lista-categorias" value="General"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white" />
+            <label class="block text-xs text-slate-500 mb-1">Categoría</label>
+            <input type="text" id="prod-categoria" list="lista-categorias" value="General" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
             <datalist id="lista-categorias">
               <option value="Herramientas"></option>
               <option value="Eléctrico"></option>
@@ -369,278 +279,222 @@
             </datalist>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Marca</label>
-            <input type="text" id="prod-marca" placeholder="Ej: DeWalt, Makita..."
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white" />
+            <label class="block text-xs text-slate-500 mb-1">Marca</label>
+            <input type="text" id="prod-marca" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Ubicación en almacén</label>
-            <input type="text" id="prod-ubicacion" placeholder="Ej: Pasillo B, Estante 3"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white" />
+            <label class="block text-xs text-slate-500 mb-1">Ubicación</label>
+            <input type="text" id="prod-ubicacion" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
           </div>
         </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 dark:bg-slate-800/70 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Stock Actual *</label>
-            <input type="number" step="any" id="prod-stock" required value="0"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold" />
+            <label class="block text-xs text-slate-500 mb-1">Stock actual *</label>
+            <input type="number" step="any" id="prod-stock" required value="0" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-red-600 dark:text-red-400 mb-1">Stock Mínimo *</label>
-            <input type="number" step="any" id="prod-minimo" required value="5"
-              class="w-full px-3 py-2 rounded-xl border border-red-200 dark:border-red-900 bg-white dark:bg-slate-900 text-slate-900 dark:text-white" />
+            <label class="block text-xs text-slate-500 mb-1">Mínimo *</label>
+            <input type="number" step="any" id="prod-minimo" required value="5" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-amber-600 dark:text-amber-400 mb-1">Stock Máximo</label>
-            <input type="number" step="any" id="prod-maximo" placeholder="Opcional"
-              class="w-full px-3 py-2 rounded-xl border border-amber-200 dark:border-amber-900 bg-white dark:bg-slate-900 text-slate-900 dark:text-white" />
+            <label class="block text-xs text-slate-500 mb-1">Máximo</label>
+            <input type="number" step="any" id="prod-maximo" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Unidad</label>
-            <input type="text" id="prod-unidad" value="Unidad"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white" />
+            <label class="block text-xs text-slate-500 mb-1">Unidad</label>
+            <input type="text" id="prod-unidad" value="Unidad" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
           </div>
         </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Costo Unitario ($)</label>
-            <input type="number" step="0.01" id="prod-costo" value="0"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white" />
+            <label class="block text-xs text-slate-500 mb-1">Costo ($)</label>
+            <input type="number" step="0.01" id="prod-costo" value="0" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Precio Venta ($)</label>
-            <input type="number" step="0.01" id="prod-precio" value="0"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white" />
+            <label class="block text-xs text-slate-500 mb-1">Precio ($)</label>
+            <input type="number" step="0.01" id="prod-precio" value="0" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Proveedor</label>
-            <input type="text" id="prod-proveedor" placeholder="Nombre del proveedor"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white" />
+            <label class="block text-xs text-slate-500 mb-1">Proveedor</label>
+            <input type="text" id="prod-proveedor" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
           </div>
         </div>
-
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Descripción / Notas</label>
-          <textarea id="prod-descripcion" rows="2" placeholder="Detalles adicionales..."
-            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"></textarea>
+          <label class="block text-xs text-slate-500 mb-1">Descripción</label>
+          <textarea id="prod-descripcion" rows="2" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent"></textarea>
         </div>
-
         <div class="flex justify-between items-center pt-3 border-t border-slate-100 dark:border-slate-800">
-          <button type="button" id="btn-eliminar-prod" onclick="eliminarProducto()"
-            class="hidden px-4 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-950/60 rounded-xl font-semibold">
-            <i class="fa-solid fa-trash mr-1"></i>Eliminar
-          </button>
+          <button type="button" id="btn-eliminar-prod" onclick="eliminarProducto()" class="hidden text-xs text-red-600 font-medium">Eliminar</button>
           <div class="flex gap-2 ml-auto">
-            <button type="button" onclick="cerrarModalProducto()" class="px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl font-medium">Cancelar</button>
-            <button type="submit" id="btn-guardar-prod" class="px-5 py-2 text-sm bg-[#0b2d71] hover:bg-[#071d4a] text-white rounded-xl font-semibold shadow-sm">Guardar Producto</button>
+            <button type="button" onclick="cerrarModalProducto()" class="px-4 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700">Cancelar</button>
+            <button type="submit" id="btn-guardar-prod" class="px-4 py-2 text-xs rounded-xl bg-[#0b2d71] text-white font-semibold">Guardar</button>
           </div>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL ENTRADA / SALIDA -->
-  <div id="modal-movimiento" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-800">
-      <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
-        <h2 id="mov-titulo" class="font-bold text-lg text-slate-800 dark:text-white">Registrar Movimiento</h2>
-        <button onclick="cerrarModalMovimiento()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+  <!-- MODAL MOVIMIENTO -->
+  <div id="modal-movimiento" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full border border-slate-200 dark:border-slate-800">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
+        <h2 id="mov-titulo" class="font-semibold text-base">Movimiento</h2>
+        <button onclick="cerrarModalMovimiento()" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form id="form-movimiento" class="p-5 space-y-4">
         <input type="hidden" id="mov-prod-id" />
         <input type="hidden" id="mov-tipo" />
-        <div class="bg-slate-50 dark:bg-slate-800 p-3 rounded-xl">
-          <p id="mov-prod-nombre" class="font-bold text-slate-800 dark:text-white"></p>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Stock actual: <span id="mov-stock-actual" class="font-bold"></span></p>
+        <div class="text-sm">
+          <p id="mov-prod-nombre" class="font-semibold"></p>
+          <p class="text-xs text-slate-500">Stock actual: <span id="mov-stock-actual"></span></p>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Cantidad *</label>
-          <input type="number" step="any" min="0.01" id="mov-cantidad" required
-            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-lg font-bold" />
+          <label class="block text-xs text-slate-500 mb-1">Cantidad *</label>
+          <input type="number" step="any" min="0.01" id="mov-cantidad" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Motivo / Obra / Referencia</label>
-          <input type="text" id="mov-motivo" placeholder="Ej: Despacho obra Norte, Compra factura #123"
-            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white" />
+          <label class="block text-xs text-slate-500 mb-1">Motivo / Obra</label>
+          <input type="text" id="mov-motivo" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
         </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="cerrarModalMovimiento()" class="px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl">Cancelar</button>
-          <button type="submit" id="btn-confirmar-mov" class="px-5 py-2 text-sm text-white rounded-xl font-semibold shadow-sm">Confirmar</button>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="cerrarModalMovimiento()" class="px-4 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700">Cancelar</button>
+          <button type="submit" id="btn-confirmar-mov" class="px-4 py-2 text-xs rounded-xl text-white font-semibold">Confirmar</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL CREAR / EDITAR SOLICITUD DE COMPRA -->
-  <div id="modal-solicitud" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800">
-      <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center sticky top-0 bg-white dark:bg-slate-900 z-10">
-        <h2 id="modal-solicitud-titulo" class="font-bold text-lg text-[#0b2d71] dark:text-white">Nueva Solicitud de Compra</h2>
-        <button onclick="cerrarModalSolicitud()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><i class="fa-solid fa-xmark text-xl"></i></button>
+  <!-- MODAL SOLICITUD -->
+  <div id="modal-solicitud" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-xl w-full max-h-[92vh] overflow-y-auto border border-slate-200 dark:border-slate-800">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center sticky top-0 bg-white dark:bg-slate-900 z-10">
+        <h2 id="modal-solicitud-titulo" class="font-semibold text-base">Nueva Solicitud</h2>
+        <button onclick="cerrarModalSolicitud()" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
       <form id="form-solicitud" class="p-5 space-y-4">
         <input type="hidden" id="sol-id" />
         <input type="hidden" id="sol-foto-actual" />
 
-        <div class="flex items-center gap-4">
-          <img id="preview-foto-sol" src="https://placehold.co/120x120/e2e8f0/64748b?text=Foto+Ref"
-            class="w-20 h-20 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
+        <div class="flex items-center gap-3">
+          <img id="preview-foto-sol" src="https://placehold.co/120x120/e2e8f0/64748b?text=Ref" class="w-16 h-16 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
           <div class="flex-1">
-            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Foto de referencia (opcional)</label>
-            <input type="file" id="sol-foto" accept="image/*" onchange="previsualizarFotoGenerica(event, 'preview-foto-sol')"
-              class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:font-semibold file:bg-[#00a8e8]/15 file:text-[#0b2d71] dark:file:text-[#00a8e8]" />
+            <label class="block text-xs text-slate-500 mb-1">Foto de referencia</label>
+            <input type="file" id="sol-foto" accept="image/*" onchange="previsualizarFotoGenerica(event, 'preview-foto-sol')" class="block w-full text-xs text-slate-500" />
           </div>
         </div>
 
-        <!-- Pegar mensaje de WhatsApp y ordenar con IA -->
-        <div class="p-3 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-900/60">
-          <label class="block text-xs font-bold text-indigo-800 dark:text-indigo-300 mb-1.5">
-            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Pegar mensaje de WhatsApp (Autocompletar con IA)
-          </label>
-          <textarea id="sol-texto-ia" rows="3" placeholder="Pega aquí el mensaje completo (Obra, Planta, Código, Lista de materiales...)"
-            class="w-full px-3 py-2 text-xs rounded-xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 space-y-2">
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300">Pegar mensaje de WhatsApp (IA)</label>
+          <textarea id="sol-texto-ia" rows="3" placeholder="Pega el mensaje aquí..."
+            class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none"></textarea>
           <button type="button" id="btn-ia-texto-sol" onclick="analizarTextoSolicitudIA()"
-            class="mt-2 px-3 py-1.5 text-xs font-bold bg-gradient-to-r from-indigo-600 to-[#00a8e8] hover:opacity-90 text-white rounded-xl shadow-sm transition">
-            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Ordenar con IA
+            class="px-3 py-1.5 text-xs rounded-lg bg-[#0b2d71] text-white font-medium">
+            Ordenar con IA
           </button>
         </div>
 
-        <!-- Lista dinámica de materiales (1 o varios productos) -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Materiales / Productos solicitados *</label>
-            <button type="button" onclick="agregarFilaItemSolicitud()"
-              class="px-2.5 py-1 text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 rounded-lg transition">
-              <i class="fa-solid fa-plus mr-1"></i>Agregar otro producto
+            <label class="text-xs font-medium text-slate-600 dark:text-slate-300">Materiales *</label>
+            <button type="button" onclick="agregarFilaItemSolicitud()" class="text-xs text-[#0b2d71] dark:text-[#00a8e8] font-medium">
+              + Agregar ítem
             </button>
           </div>
-          <div id="lista-items-solicitud" class="space-y-2">
-            <!-- Filas dinámicas desde app.js -->
-          </div>
+          <div id="lista-items-solicitud" class="space-y-2"></div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">¿En cuánto tiempo se necesita? *</label>
-            <select id="sol-tiempo" required
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-              <option value="Inmediato (Hoy)">🔴 Inmediato (Hoy)</option>
-              <option value="24 a 48 horas" selected>🟠 24 a 48 horas</option>
-              <option value="Esta semana">🔵 Esta semana</option>
-              <option value="Programado">⚪ Programado</option>
+            <label class="block text-xs text-slate-500 mb-1">Tiempo requerido *</label>
+            <select id="sol-tiempo" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent">
+              <option value="Inmediato (Hoy)">Inmediato (Hoy)</option>
+              <option value="24 a 48 horas" selected>24 a 48 horas</option>
+              <option value="Esta semana">Esta semana</option>
+              <option value="Programado">Programado</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Fecha límite (opcional)</label>
-            <input type="date" id="sol-fecha-limite"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Obra / Proyecto *</label>
-            <input type="text" id="sol-obra" required placeholder="Ej: Planta Colgate, Oficina..."
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white" />
+            <label class="block text-xs text-slate-500 mb-1">Fecha límite</label>
+            <input type="date" id="sol-fecha-limite" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">¿Quién lo solicita? *</label>
-            <input type="text" id="sol-solicitante" required placeholder="Nombre de quien pide"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white" />
+            <label class="block text-xs text-slate-500 mb-1">Obra / Proyecto *</label>
+            <input type="text" id="sol-obra" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-500 mb-1">Solicitante *</label>
+            <input type="text" id="sol-solicitante" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Notas adicionales (opcional)</label>
-          <input type="text" id="sol-notas" placeholder="Código, planta, supervisora, marca preferida..."
-            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white" />
+          <label class="block text-xs text-slate-500 mb-1">Notas</label>
+          <input type="text" id="sol-notas" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
         </div>
 
         <div class="flex justify-between items-center pt-3 border-t border-slate-100 dark:border-slate-800">
-          <button type="button" id="btn-eliminar-sol" onclick="eliminarSolicitud()"
-            class="hidden px-4 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-950/60 rounded-xl font-semibold">
-            <i class="fa-solid fa-trash mr-1"></i>Eliminar
-          </button>
+          <button type="button" id="btn-eliminar-sol" onclick="eliminarSolicitud()" class="hidden text-xs text-red-600 font-medium">Eliminar</button>
           <div class="flex gap-2 ml-auto">
-            <button type="button" onclick="cerrarModalSolicitud()" class="px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl">Cancelar</button>
-            <button type="submit" id="btn-guardar-sol" class="px-5 py-2 text-sm bg-[#0b2d71] hover:bg-[#071d4a] text-white rounded-xl font-semibold shadow-sm">Enviar Solicitud</button>
+            <button type="button" onclick="cerrarModalSolicitud()" class="px-4 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700">Cancelar</button>
+            <button type="submit" id="btn-guardar-sol" class="px-4 py-2 text-xs rounded-xl bg-[#0b2d71] text-white font-semibold">Enviar</button>
           </div>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL GESTIONAR / REGISTRAR COMPRA -->
-  <div id="modal-gestion-compra" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800">
-      <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center sticky top-0 bg-white dark:bg-slate-900 z-10">
-        <h2 class="font-bold text-lg text-[#0b2d71] dark:text-white">Seguimiento y Compra</h2>
-        <button onclick="cerrarModalGestionCompra()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><i class="fa-solid fa-xmark text-xl"></i></button>
+  <!-- MODAL GESTIÓN COMPRA -->
+  <div id="modal-gestion-compra" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto border border-slate-200 dark:border-slate-800">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center sticky top-0 bg-white dark:bg-slate-900 z-10">
+        <h2 class="font-semibold text-base">Seguimiento de compra</h2>
+        <button onclick="cerrarModalGestionCompra()" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button>
       </div>
-
       <form id="form-gestion-compra" class="p-5 space-y-4">
         <input type="hidden" id="gest-id" />
         <input type="hidden" id="gest-foto-actual" />
-
-        <div id="gest-resumen" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></div>
-
+        <div id="gest-resumen" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm"></div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Estado de la solicitud</label>
-          <select id="gest-estado"
-            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-semibold">
+          <label class="block text-xs text-slate-500 mb-1">Estado</label>
+          <select id="gest-estado" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent">
             <option value="PENDIENTE">Pendiente</option>
-            <option value="EN_REVISION">En Revisión / Cotizando</option>
+            <option value="EN_REVISION">En revisión</option>
             <option value="COMPRADO">Comprado</option>
-            <option value="ENTREGADO">Entregado en Obra / Almacén</option>
+            <option value="ENTREGADO">Entregado</option>
             <option value="RECHAZADO">Rechazado</option>
           </select>
         </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">¿Dónde se compró?</label>
-            <input type="text" id="gest-donde" placeholder="Ej: EPA, FerreTotal, MercadoLibre"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white" />
+            <label class="block text-xs text-slate-500 mb-1">Tienda / Proveedor</label>
+            <input type="text" id="gest-donde" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Precio de compra ($)</label>
-            <input type="number" step="0.01" id="gest-precio" placeholder="0.00"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white" />
+            <label class="block text-xs text-slate-500 mb-1">Precio ($)</label>
+            <input type="number" step="0.01" id="gest-precio" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
           </div>
         </div>
-
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">¿Quién realizó la compra?</label>
-          <input type="text" id="gest-comprador" placeholder="Nombre del comprador"
-            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white" />
+          <label class="block text-xs text-slate-500 mb-1">Comprado por</label>
+          <input type="text" id="gest-comprador" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent" />
         </div>
-
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Notas de compra / N° de factura</label>
-          <textarea id="gest-notas" rows="2" placeholder="Detalles de pago, garantía, entrega..."
-            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"></textarea>
+          <label class="block text-xs text-slate-500 mb-1">Notas / Factura</label>
+          <textarea id="gest-notas" rows="2" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent"></textarea>
         </div>
-
-        <div class="flex items-center gap-4">
-          <img id="preview-foto-compra" src="https://placehold.co/120x120/e2e8f0/64748b?text=Factura"
-            class="w-20 h-20 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
+        <div class="flex items-center gap-3">
+          <img id="preview-foto-compra" src="https://placehold.co/120x120/e2e8f0/64748b?text=Factura" class="w-16 h-16 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
           <div class="flex-1 space-y-2">
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400">Foto de factura o producto comprado</label>
-            <input type="file" id="gest-foto" accept="image/*" onchange="previsualizarFotoGenerica(event, 'preview-foto-compra')"
-              class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:font-semibold file:bg-emerald-50 file:text-emerald-700" />
-            <button type="button" id="btn-ia-factura" onclick="analizarFotoConIA('factura')"
-              class="px-3 py-1.5 text-xs font-bold bg-gradient-to-r from-[#0b2d71] to-[#00a8e8] hover:opacity-95 text-white rounded-xl shadow-sm transition">
-              <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Leer factura con IA
+            <input type="file" id="gest-foto" accept="image/*" onchange="previsualizarFotoGenerica(event, 'preview-foto-compra')" class="block w-full text-xs text-slate-500" />
+            <button type="button" id="btn-ia-factura" onclick="analizarFotoConIA('factura')" class="px-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700">
+              Leer factura con IA
             </button>
           </div>
         </div>
-
         <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-          <button type="button" onclick="cerrarModalGestionCompra()" class="px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl">Cancelar</button>
-          <button type="submit" id="btn-guardar-gestion" class="px-5 py-2 text-sm bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold shadow-sm">Guardar Seguimiento</button>
+          <button type="button" onclick="cerrarModalGestionCompra()" class="px-4 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700">Cancelar</button>
+          <button type="submit" id="btn-guardar-gestion" class="px-4 py-2 text-xs rounded-xl bg-emerald-600 text-white font-semibold">Guardar</button>
         </div>
       </form>
     </div>
