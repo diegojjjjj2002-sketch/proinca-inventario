@@ -704,7 +704,7 @@ function renderizarSolicitudes() {
   grid.innerHTML = filtradas.map(s => {
     const est = estilosEstado[s.estado] || estilosEstado.PENDIENTE;
     const fechaCreacion = new Date(s.created_at).toLocaleDateString('es-VE', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-    const esUrgente = s.tiempo_requerido.includes('Hoy');
+    const esUrgente = String(s.tiempo_requerido || '').toLowerCase().includes('hoy') || String(s.tiempo_requerido || '').toLowerCase().includes('urgente');
 
     const bloqueCompra = (s.estado === 'COMPRADO' || s.estado === 'ENTREGADO' || s.donde_se_compro || s.precio_compra || s.foto_compra_url) ? `
       <div class="mt-3 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50 text-xs space-y-1">
@@ -716,6 +716,8 @@ function renderizarSolicitudes() {
         ${s.foto_compra_url ? `<a href="${s.foto_compra_url}" target="_blank" class="inline-flex items-center gap-1.5 mt-1.5 text-emerald-700 dark:text-emerald-400 font-bold hover:underline"><i class="fa-solid fa-image"></i>Ver foto de compra / factura</a>` : ''}
       </div>
     ` : (s.notas_compra ? `<p class="mt-2 text-xs text-slate-500 italic"><i class="fa-solid fa-comment-dots mr-1"></i>${s.notas_compra}</p>` : '');
+
+    const descripcionFormateada = String(s.descripcion || '').replace(/\n/g, '<br>');
 
     return `
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm flex flex-col hover:shadow-md transition">
@@ -733,7 +735,7 @@ function renderizarSolicitudes() {
             <span class="text-[11px] text-slate-400">${fechaCreacion}</span>
           </div>
 
-          <h3 class="font-bold text-slate-800 dark:text-white leading-snug">${s.descripcion}</h3>
+          <div class="font-bold text-slate-800 dark:text-white leading-snug text-sm">${descripcionFormateada}</div>
 
           <div class="mt-2.5 flex flex-wrap gap-2 text-xs">
             <span class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold text-slate-700 dark:text-slate-200">
@@ -766,6 +768,54 @@ function renderizarSolicitudes() {
   }).join('');
 }
 
+// =========================================================
+// FILAS DINÁMICAS DE PRODUCTOS EN SOLICITUD
+// =========================================================
+function agregarFilaItemSolicitud(cantidad = 1, unidad = 'Unidad', descripcion = '') {
+  const cont = document.getElementById('lista-items-solicitud');
+  if (!cont) return;
+
+  const fila = document.createElement('div');
+  fila.className = 'fila-item-sol flex items-center gap-2 bg-slate-50 dark:bg-slate-800/60 p-2 rounded-xl border border-slate-200 dark:border-slate-700';
+  fila.innerHTML = `
+    <input type="number" step="any" min="0.01" value="${cantidad}" placeholder="Cant" class="item-cant w-16 px-2 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-800 dark:text-white font-bold text-center" required />
+    <input type="text" value="${String(unidad).replace(/"/g, '&quot;')}" placeholder="Unidad" class="item-unidad w-24 px-2 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-800 dark:text-white" />
+    <input type="text" value="${String(descripcion).replace(/"/g, '&quot;')}" placeholder="Descripción del material..." class="item-desc flex-1 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-800 dark:text-white" required />
+    <button type="button" onclick="this.parentElement.remove()" class="px-2 py-1.5 text-xs text-red-500 hover:bg-red-50 dark:hover:bg-red-950/60 rounded-lg" title="Quitar">
+      <i class="fa-solid fa-trash"></i>
+    </button>
+  `;
+  cont.appendChild(fila);
+}
+
+function parsearLineasGuardadas(descripcion, cantidadFallback, unidadFallback) {
+  const lineas = String(descripcion || '')
+    .split('\n')
+    .map(l => l.trim())
+    .filter(Boolean);
+
+  if (lineas.length <= 1) {
+    return [{
+      cantidad: cantidadFallback || 1,
+      unidad: unidadFallback || 'Unidad',
+      descripcion: descripcion || ''
+    }];
+  }
+
+  return lineas.map(linea => {
+    const limpia = linea.replace(/^[•\-*]\s*/, '');
+    const match = limpia.match(/^(\d+(?:[.,]\d+)?)\s+([^\s—–-]+)\s*[—–-]\s*(.+)$/);
+    if (match) {
+      return {
+        cantidad: parseFloat(match[1].replace(',', '.')) || 1,
+        unidad: match[2],
+        descripcion: match[3]
+      };
+    }
+    return { cantidad: 1, unidad: 'Unidad', descripcion: limpia };
+  });
+}
+
 function abrirModalSolicitud(id = null) {
   document.getElementById('form-solicitud').reset();
   document.getElementById('sol-id').value = '';
@@ -774,14 +824,17 @@ function abrirModalSolicitud(id = null) {
   document.getElementById('btn-eliminar-sol').classList.add('hidden');
   document.getElementById('modal-solicitud-titulo').textContent = 'Nueva Solicitud de Compra';
 
+  const textoIa = document.getElementById('sol-texto-ia');
+  if (textoIa) textoIa.value = '';
+
+  const contItems = document.getElementById('lista-items-solicitud');
+  if (contItems) contItems.innerHTML = '';
+
   if (id) {
     const s = solicitudes.find(x => x.id === id);
     if (!s) return;
     document.getElementById('modal-solicitud-titulo').textContent = 'Editar Solicitud';
     document.getElementById('sol-id').value = s.id;
-    document.getElementById('sol-descripcion').value = s.descripcion || '';
-    document.getElementById('sol-cantidad').value = s.cantidad ?? 1;
-    document.getElementById('sol-unidad').value = s.unidad || 'Unidad';
     document.getElementById('sol-tiempo').value = s.tiempo_requerido || '24 a 48 horas';
     document.getElementById('sol-fecha-limite').value = s.fecha_limite || '';
     document.getElementById('sol-obra').value = s.obra || '';
@@ -790,7 +843,13 @@ function abrirModalSolicitud(id = null) {
     document.getElementById('sol-foto-actual').value = s.foto_solicitud_url || '';
     if (s.foto_solicitud_url) document.getElementById('preview-foto-sol').src = s.foto_solicitud_url;
     document.getElementById('btn-eliminar-sol').classList.remove('hidden');
+
+    const items = parsearLineasGuardadas(s.descripcion, s.cantidad, s.unidad);
+    items.forEach(it => agregarFilaItemSolicitud(it.cantidad, it.unidad, it.descripcion));
+  } else {
+    agregarFilaItemSolicitud(1, 'Unidad', '');
   }
+
   document.getElementById('modal-solicitud').classList.remove('hidden');
 }
 
@@ -805,15 +864,30 @@ document.getElementById('form-solicitud').addEventListener('submit', async (e) =
   btn.textContent = 'Enviando...';
 
   try {
+    const filas = [...document.querySelectorAll('#lista-items-solicitud .fila-item-sol')];
+    const items = filas.map(f => ({
+      cantidad: parseFloat(f.querySelector('.item-cant').value) || 1,
+      unidad: f.querySelector('.item-unidad').value.trim() || 'Unidad',
+      descripcion: f.querySelector('.item-desc').value.trim()
+    })).filter(i => i.descripcion !== '');
+
+    if (items.length === 0) {
+      throw new Error('Agrega al menos un material a la solicitud.');
+    }
+
+    const descripcionCompleta = items.length === 1
+      ? items[0].descripcion
+      : items.map(i => `• ${i.cantidad} ${i.unidad} — ${i.descripcion}`).join('\n');
+
     const id = document.getElementById('sol-id').value;
     let fotoUrl = document.getElementById('sol-foto-actual').value || null;
     const archivo = document.getElementById('sol-foto').files[0];
     if (archivo) fotoUrl = await subirFotoStorage(archivo, 'sol');
 
     const datos = {
-      descripcion: document.getElementById('sol-descripcion').value.trim(),
-      cantidad: parseFloat(document.getElementById('sol-cantidad').value) || 1,
-      unidad: document.getElementById('sol-unidad').value.trim() || 'Unidad',
+      descripcion: descripcionCompleta,
+      cantidad: items.length === 1 ? items[0].cantidad : items.length,
+      unidad: items.length === 1 ? items[0].unidad : 'Ítems',
       tiempo_requerido: document.getElementById('sol-tiempo').value,
       fecha_limite: document.getElementById('sol-fecha-limite').value || null,
       obra: document.getElementById('sol-obra').value.trim(),
@@ -859,7 +933,7 @@ function abrirModalGestionCompra(id) {
   document.getElementById('gest-id').value = s.id;
   document.getElementById('gest-foto-actual').value = s.foto_compra_url || '';
   document.getElementById('gest-resumen').innerHTML = `
-    <p class="font-bold text-slate-800 dark:text-white">${s.descripcion}</p>
+    <p class="font-bold text-slate-800 dark:text-white">${String(s.descripcion || '').replace(/\n/g, '<br>')}</p>
     <p class="text-xs text-slate-500 dark:text-slate-400 mt-1"><b>Cant:</b> ${s.cantidad} ${s.unidad} • <b>Obra:</b> ${s.obra} • <b>Solicita:</b> ${s.solicitante}</p>
   `;
   document.getElementById('gest-estado').value = s.estado || 'PENDIENTE';
@@ -914,6 +988,7 @@ document.getElementById('form-gestion-compra').addEventListener('submit', async 
     btn.textContent = 'Guardar Seguimiento';
   }
 });
+
 // =========================================================
 // AUTOCOMPLETAR CON IA (GEMINI VÍA VERCEL)
 // =========================================================
@@ -966,4 +1041,55 @@ async function analizarFotoConIA(tipo) {
     btn.innerHTML = textoOriginal;
   }
 }
+
+async function analizarTextoSolicitudIA() {
+  const textarea = document.getElementById('sol-texto-ia');
+  const textoSolicitud = (textarea?.value || '').trim();
+  if (!textoSolicitud) {
+    return alert('Primero pega el mensaje de WhatsApp en el recuadro.');
+  }
+
+  const btn = document.getElementById('btn-ia-texto-sol');
+  const textoOriginal = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>Ordenando...';
+
+  try {
+    const resp = await fetch('/api/analizar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tipo: 'texto_solicitud', textoSolicitud })
+    });
+
+    const datos = await resp.json();
+    if (!resp.ok) throw new Error(datos.error || 'No se pudo analizar el mensaje');
+
+    if (datos.obra) document.getElementById('sol-obra').value = datos.obra;
+    if (datos.solicitante) document.getElementById('sol-solicitante').value = datos.solicitante;
+    if (datos.notas_solicitud) document.getElementById('sol-notas').value = datos.notas_solicitud;
+    if (datos.fecha_limite) document.getElementById('sol-fecha-limite').value = datos.fecha_limite;
+
+    if (datos.tiempo_requerido && (datos.tiempo_requerido.toLowerCase().includes('hoy') || datos.tiempo_requerido.toLowerCase().includes('urgente'))) {
+      const sel = document.getElementById('sol-tiempo');
+      if (sel) {
+        const optUrg = [...sel.options].find(o => o.value.toLowerCase().includes('hoy') || o.value.toLowerCase().includes('urgente'));
+        if (optUrg) sel.value = optUrg.value;
+      }
+    }
+
+    const cont = document.getElementById('lista-items-solicitud');
+    if (cont && Array.isArray(datos.items) && datos.items.length > 0) {
+      cont.innerHTML = '';
+      datos.items.forEach(item => {
+        agregarFilaItemSolicitud(item.cantidad || 1, item.unidad || 'Unidad', item.descripcion || '');
+      });
+    }
+  } catch (err) {
+    alert('Error al ordenar con IA: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = textoOriginal;
+  }
+}
+
 iniciarApp();
