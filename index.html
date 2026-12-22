@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PROINCA 2011 C.A. — Inventario</title>
+  <title>PROINCA — Almacén</title>
   <meta name="theme-color" content="#0b2d71" />
   <link rel="manifest" href="manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -15,160 +15,215 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen antialiased">
+<body class="bg-[#f4f7fb] dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen antialiased">
 
-  <!-- LOGIN MINIMALISTA -->
-  <div id="login-view" class="min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-7">
-      <div class="mb-6">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">PROINCA 2011 C.A.</p>
-        <h1 class="text-xl font-bold text-slate-900 dark:text-white mt-0.5">Iniciar sesión</h1>
+  <!-- LOGIN -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-100 via-[#eef4fb] to-[#dcebfa] dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+    <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl shadow-xl shadow-slate-900/10 overflow-hidden border border-slate-100 dark:border-slate-800">
+      <div class="h-1.5 w-full bg-gradient-to-r from-[#0b2d71] via-[#1255c4] to-[#00a8e8]"></div>
+      <div class="p-8">
+        <div class="text-center mb-6">
+          <div class="inline-flex items-center justify-center px-3 py-1.5 rounded-xl bg-white border border-slate-100 shadow-sm mb-3">
+            <span class="font-black text-base tracking-tight text-[#0b2d71]">PROINCA</span>
+          </div>
+          <h1 class="text-lg font-bold text-[#0b2d71] dark:text-white">Control de Inventario</h1>
+          <p class="text-xs text-slate-400 mt-0.5">Inicia sesión para gestionar el almacén</p>
+        </div>
+
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Correo electrónico</label>
+            <input type="email" id="login-email" required placeholder="tu@correo.com"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-[#00a8e8]/40 focus:border-[#0b2d71]" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Contraseña</label>
+            <input type="password" id="login-password" required placeholder="••••••••"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-[#00a8e8]/40 focus:border-[#0b2d71]" />
+          </div>
+          <p id="login-error" class="text-xs text-red-600 hidden"></p>
+          <button type="submit"
+            class="w-full py-2.5 text-sm font-semibold rounded-xl text-white bg-gradient-to-r from-[#09245e] via-[#0d3e9e] to-[#1659d4] hover:opacity-95 shadow-md shadow-[#0b2d71]/25 transition">
+            Entrar al Almacén
+          </button>
+        </form>
       </div>
-
-      <form id="login-form" class="space-y-4">
-        <div>
-          <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Correo</label>
-          <input type="email" id="login-email" required placeholder="usuario@proinca.com"
-            class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent focus:outline-none focus:border-[#0b2d71] dark:focus:border-[#00a8e8]" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Contraseña</label>
-          <input type="password" id="login-password" required placeholder="••••••••"
-            class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent focus:outline-none focus:border-[#0b2d71] dark:focus:border-[#00a8e8]" />
-        </div>
-        <p id="login-error" class="text-xs text-red-600 hidden"></p>
-        <button type="submit"
-          class="w-full py-2.5 text-sm font-semibold rounded-xl bg-[#0b2d71] hover:bg-[#071d4a] text-white transition">
-          Entrar
-        </button>
-      </form>
     </div>
   </div>
 
   <!-- APP -->
   <div id="app-view" class="hidden min-h-screen flex flex-col">
-    <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30">
+    <header class="bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-30">
       <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-sm sm:text-base text-[#0b2d71] dark:text-white truncate">PROINCA 2011 C.A.</span>
-            <span class="hidden sm:inline text-xs text-slate-400 truncate" id="user-email-display"></span>
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200/80 shadow-xs shrink-0">
+            <span class="font-black text-xs tracking-tight text-[#0b2d71]">PROINCA</span>
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-bold text-base text-slate-900 dark:text-white leading-tight truncate">Almacén</h1>
+            <p id="user-email-display" class="text-xs text-slate-400 truncate"></p>
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <button onclick="alternarTema()" title="Tema"
-            class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="alternarTema()" title="Cambiar tema"
+            class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center justify-center">
             <i id="icono-tema" class="fa-solid fa-moon text-xs"></i>
           </button>
           <button onclick="exportarCSV()"
-            class="px-3 h-9 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-            CSV
+            class="px-3.5 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-semibold hover:bg-emerald-100 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-file-excel"></i>Exportar
           </button>
           <button onclick="abrirModalSolicitud()"
-            class="px-3 h-9 rounded-xl border border-[#0b2d71]/20 dark:border-[#00a8e8]/30 text-xs font-semibold text-[#0b2d71] dark:text-[#00a8e8] hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-            Solicitar
+            class="hidden sm:inline-flex px-3 h-9 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition items-center gap-1.5">
+            <i class="fa-solid fa-cart-shopping"></i>Solicitar
           </button>
           <button onclick="abrirModalProducto()"
-            class="px-3.5 h-9 rounded-xl bg-[#0b2d71] hover:bg-[#071d4a] text-white text-xs font-semibold transition">
-            + Producto
+            class="px-4 h-9 rounded-xl bg-[#0b2d71] hover:bg-[#071d4a] text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+            <i class="fa-solid fa-plus"></i>Nuevo
           </button>
           <button onclick="cerrarSesion()" title="Cerrar sesión"
-            class="w-9 h-9 rounded-xl text-slate-500 hover:text-red-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-            <i class="fa-solid fa-right-from-bracket text-xs"></i>
+            class="w-9 h-9 rounded-xl text-slate-500 hover:text-red-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center justify-center">
+            <i class="fa-solid fa-right-from-bracket text-sm"></i>
           </button>
         </div>
       </div>
 
-      <nav class="max-w-7xl mx-auto px-4 flex gap-6 text-xs sm:text-sm font-medium">
+      <nav class="max-w-7xl mx-auto px-4 flex gap-6 text-xs sm:text-sm font-semibold">
         <button id="tab-inventario" onclick="cambiarVista('inventario')"
-          class="py-2.5 border-b-2 border-[#0b2d71] dark:border-[#00a8e8] text-[#0b2d71] dark:text-[#00a8e8] whitespace-nowrap">
-          Inventario
+          class="py-2.5 border-b-2 border-[#0b2d71] dark:border-[#00a8e8] text-[#0b2d71] dark:text-[#00a8e8] whitespace-nowrap flex items-center gap-1.5">
+          <i class="fa-solid fa-boxes-stacked"></i>Inventario
         </button>
         <button id="tab-solicitudes" onclick="cambiarVista('solicitudes')"
           class="py-2.5 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap flex items-center gap-1.5">
-          <span>Solicitudes</span>
+          <i class="fa-solid fa-cart-shopping"></i>Solicitudes
           <span id="badge-solicitudes" class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800">0</span>
         </button>
         <button id="tab-historial" onclick="cambiarVista('historial')"
-          class="py-2.5 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap">
-          Historial
+          class="py-2.5 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap flex items-center gap-1.5">
+          <i class="fa-solid fa-clock-rotate-left"></i>Historial
         </button>
       </nav>
     </header>
 
     <!-- INVENTARIO -->
-    <main id="seccion-inventario" class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-5">
-      <section class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+    <main id="seccion-inventario" class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 space-y-4">
+      <section class="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
         <div onclick="filtrarPorEstado('TODOS')" id="card-TODOS"
-          class="kpi-card cursor-pointer bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 ring-2 ring-[#0b2d71] dark:ring-[#00a8e8]">
-          <p class="text-xs text-slate-500">Total</p>
-          <p id="stat-total" class="text-2xl font-bold mt-1">0</p>
+          class="kpi-card cursor-pointer relative overflow-hidden bg-white dark:bg-slate-900 p-4 rounded-2xl border-2 border-[#0b2d71] dark:border-[#00a8e8] shadow-xs transition">
+          <div class="flex items-start justify-between">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">TOTAL</p>
+            <span class="w-8 h-8 rounded-xl bg-[#0b2d71] text-white flex items-center justify-center text-xs">
+              <i class="fa-solid fa-cubes"></i>
+            </span>
+          </div>
+          <div class="flex items-baseline gap-1.5 mt-3">
+            <p id="stat-total" class="text-3xl font-extrabold text-slate-900 dark:text-white">0</p>
+            <span class="text-xs text-slate-400">artículos</span>
+          </div>
+          <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full mt-3 overflow-hidden">
+            <div class="bg-[#00a8e8] h-1.5 rounded-full w-full"></div>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-2">Catálogo completo</p>
         </div>
+
         <div onclick="filtrarPorEstado('BAJO')" id="card-BAJO"
-          class="kpi-card cursor-pointer bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
-          <div class="flex items-center justify-between">
-            <p class="text-xs text-red-600 dark:text-red-400 flex items-center gap-1.5">
-              Stock bajo <span id="dot-bajo" class="hidden w-1.5 h-1.5 rounded-full bg-red-500"></span>
+          class="kpi-card cursor-pointer relative overflow-hidden bg-[#fff6f6] dark:bg-slate-900 p-4 rounded-2xl border border-red-200/80 dark:border-red-900/60 transition">
+          <div class="flex items-start justify-between">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-red-600 dark:text-red-400 flex items-center gap-1.5">
+              STOCK BAJO <span id="dot-bajo" class="hidden w-1.5 h-1.5 rounded-full bg-red-500"></span>
             </p>
-            <span id="pct-bajo" class="text-[11px] text-slate-400">0%</span>
+            <span class="w-8 h-8 rounded-xl bg-red-600 text-white flex items-center justify-center text-xs">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+            </span>
           </div>
-          <p id="stat-bajo" class="text-2xl font-bold text-red-600 dark:text-red-400 mt-1">0</p>
-          <div class="w-full bg-slate-100 dark:bg-slate-800 h-1 rounded-full mt-2 overflow-hidden">
-            <div id="bar-bajo" class="bg-red-500 h-1 rounded-full" style="width:0%"></div>
+          <div class="flex items-center gap-2 mt-3">
+            <p id="stat-bajo" class="text-3xl font-extrabold text-red-600 dark:text-red-400">0</p>
+            <span id="pct-bajo" class="px-1.5 py-0.5 text-[10px] font-bold rounded-md bg-red-100 text-red-600">0%</span>
           </div>
+          <div class="w-full bg-red-100 dark:bg-slate-800 h-1.5 rounded-full mt-3 overflow-hidden">
+            <div id="bar-bajo" class="bg-red-500 h-1.5 rounded-full" style="width:0%"></div>
+          </div>
+          <p class="text-[11px] text-red-500 mt-2">Requiere reposición</p>
         </div>
+
         <div onclick="filtrarPorEstado('OPTIMO')" id="card-OPTIMO"
-          class="kpi-card cursor-pointer bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
-          <div class="flex items-center justify-between">
-            <p class="text-xs text-emerald-600 dark:text-emerald-400">Óptimo</p>
-            <span id="pct-optimo" class="text-[11px] text-slate-400">0%</span>
+          class="kpi-card cursor-pointer relative overflow-hidden bg-[#f3fcf8] dark:bg-slate-900 p-4 rounded-2xl border border-emerald-200/80 dark:border-emerald-900/60 transition">
+          <div class="flex items-start justify-between">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">ÓPTIMO</p>
+            <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xs">
+              <i class="fa-solid fa-check"></i>
+            </span>
           </div>
-          <p id="stat-optimo" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">0</p>
-          <div class="w-full bg-slate-100 dark:bg-slate-800 h-1 rounded-full mt-2 overflow-hidden">
-            <div id="bar-optimo" class="bg-emerald-500 h-1 rounded-full" style="width:0%"></div>
+          <div class="flex items-center gap-2 mt-3">
+            <p id="stat-optimo" class="text-3xl font-extrabold text-emerald-700 dark:text-emerald-400">0</p>
+            <span id="pct-optimo" class="px-1.5 py-0.5 text-[10px] font-bold rounded-md bg-emerald-100 text-emerald-700">0%</span>
           </div>
+          <div class="w-full bg-emerald-100 dark:bg-slate-800 h-1.5 rounded-full mt-3 overflow-hidden">
+            <div id="bar-optimo" class="bg-emerald-500 h-1.5 rounded-full" style="width:0%"></div>
+          </div>
+          <p class="text-[11px] text-emerald-600 mt-2">En rango ideal</p>
         </div>
+
         <div onclick="filtrarPorEstado('EXCESO')" id="card-EXCESO"
-          class="kpi-card cursor-pointer bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
-          <div class="flex items-center justify-between">
-            <p class="text-xs text-amber-600 dark:text-amber-400">Exceso</p>
-            <span id="pct-exceso" class="text-[11px] text-slate-400">0%</span>
+          class="kpi-card cursor-pointer relative overflow-hidden bg-[#fffaf0] dark:bg-slate-900 p-4 rounded-2xl border border-amber-200/80 dark:border-amber-900/60 transition">
+          <div class="flex items-start justify-between">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">EXCESO</p>
+            <span class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center text-xs">
+              <i class="fa-solid fa-arrow-trend-up"></i>
+            </span>
           </div>
-          <p id="stat-exceso" class="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1">0</p>
-          <div class="w-full bg-slate-100 dark:bg-slate-800 h-1 rounded-full mt-2 overflow-hidden">
-            <div id="bar-exceso" class="bg-amber-500 h-1 rounded-full" style="width:0%"></div>
+          <div class="flex items-center gap-2 mt-3">
+            <p id="stat-exceso" class="text-3xl font-extrabold text-amber-600 dark:text-amber-400">0</p>
+            <span id="pct-exceso" class="px-1.5 py-0.5 text-[10px] font-bold rounded-md bg-amber-100 text-amber-700">0%</span>
           </div>
+          <div class="w-full bg-amber-100 dark:bg-slate-800 h-1.5 rounded-full mt-3 overflow-hidden">
+            <div id="bar-exceso" class="bg-amber-500 h-1.5 rounded-full" style="width:0%"></div>
+          </div>
+          <p class="text-[11px] text-amber-600 mt-2">Sobre el máximo</p>
         </div>
-        <div class="col-span-2 lg:col-span-1 bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
-          <p class="text-xs text-slate-500">Valor almacén</p>
-          <p id="stat-valor" class="text-2xl font-bold text-[#0b2d71] dark:text-[#00a8e8] mt-1">$0.00</p>
+
+        <div class="col-span-2 lg:col-span-1 relative overflow-hidden bg-gradient-to-br from-[#08225a] via-[#0c3f9e] to-[#0077c8] text-white p-4 rounded-2xl shadow-sm flex flex-col justify-between">
+          <div class="flex items-start justify-between">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-blue-100">VALOR COSTO</p>
+            <span class="w-8 h-8 rounded-xl bg-white/15 text-white flex items-center justify-center text-xs">
+              <i class="fa-solid fa-dollar-sign"></i>
+            </span>
+          </div>
+          <p id="stat-valor" class="text-3xl font-extrabold mt-3">$0.00</p>
+          <div class="w-full bg-white/20 h-1.5 rounded-full mt-3 overflow-hidden">
+            <div class="bg-[#00d4ff] h-1.5 rounded-full w-full"></div>
+          </div>
+          <p class="text-[11px] text-blue-100/90 mt-2">Capital en almacén</p>
         </div>
       </section>
 
-      <section class="flex flex-col md:flex-row gap-2.5 items-stretch md:items-center">
-        <input type="text" id="buscador" oninput="renderizarProductos()" placeholder="Buscar producto, SKU, marca o ubicación..."
-          class="flex-1 px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:outline-none focus:border-[#0b2d71]" />
+      <section class="bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200/80 dark:border-slate-800 flex flex-col md:flex-row gap-2.5 items-stretch md:items-center">
+        <div class="relative flex-1">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+          <input type="text" id="buscador" oninput="renderizarProductos()" placeholder="Buscar por nombre, código, marca o ubicación..."
+            class="w-full pl-9 pr-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:border-[#0b2d71]" />
+        </div>
         <select id="filtro-categoria" onchange="renderizarProductos()"
-          class="px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+          class="px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
           <option value="TODAS">Todas las categorías</option>
         </select>
         <select id="filtro-estado" onchange="filtrarPorEstado(this.value)"
-          class="px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+          class="px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
           <option value="TODOS">Todos los estados</option>
           <option value="BAJO">Stock bajo</option>
           <option value="OPTIMO">Óptimo</option>
           <option value="EXCESO">Exceso</option>
         </select>
-        <div class="flex rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-0.5 self-start md:self-auto">
-          <button id="btn-vista-tarjetas" onclick="cambiarModoVisualizacion('tarjetas')" class="px-3 py-1.5 text-xs rounded-lg">Tarjetas</button>
-          <button id="btn-vista-tabla" onclick="cambiarModoVisualizacion('tabla')" class="px-3 py-1.5 text-xs rounded-lg">Tabla</button>
+        <div class="flex rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-0.5 self-start md:self-auto">
+          <button id="btn-vista-tarjetas" onclick="cambiarModoVisualizacion('tarjetas')" class="px-2.5 py-1.5 text-xs rounded-lg"><i class="fa-solid fa-grip"></i></button>
+          <button id="btn-vista-tabla" onclick="cambiarModoVisualizacion('tabla')" class="px-2.5 py-1.5 text-xs rounded-lg"><i class="fa-solid fa-bars"></i></button>
         </div>
       </section>
 
       <section id="grid-productos" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></section>
 
-      <section id="tabla-productos-contenedor" class="hidden bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <section id="tabla-productos-contenedor" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
             <thead class="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500">
@@ -186,17 +241,21 @@
         </div>
       </section>
 
-      <div id="sin-productos" class="hidden text-center py-16 text-sm text-slate-400">No se encontraron productos.</div>
+      <div id="sin-productos" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 py-20 text-center">
+        <i class="fa-solid fa-box-open text-4xl text-slate-300 dark:text-slate-600 mb-3"></i>
+        <p class="text-base font-bold text-slate-700 dark:text-slate-200">No hay productos para mostrar</p>
+        <p class="text-xs text-slate-400 mt-1">Agrega tu primer artículo usando el botón <b class="text-slate-600 dark:text-slate-300">+ Nuevo</b> arriba a la derecha</p>
+      </div>
     </main>
 
     <!-- SOLICITUDES -->
-    <main id="seccion-solicitudes" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-5">
-      <section class="flex flex-col md:flex-row gap-2.5 items-stretch md:items-center justify-between">
+    <main id="seccion-solicitudes" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-5 space-y-4">
+      <section class="bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200/80 dark:border-slate-800 flex flex-col md:flex-row gap-2.5 items-stretch md:items-center justify-between">
         <div class="flex flex-col sm:flex-row gap-2.5 flex-1">
           <input type="text" id="buscador-solicitudes" oninput="renderizarSolicitudes()" placeholder="Buscar material, obra o solicitante..."
-            class="flex-1 px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900" />
+            class="flex-1 px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
           <select id="filtro-estado-solicitud" onchange="renderizarSolicitudes()"
-            class="px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+            class="px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
             <option value="TODAS">Todos</option>
             <option value="PENDIENTE">Pendientes</option>
             <option value="EN_REVISION">En revisión</option>
@@ -205,18 +264,18 @@
             <option value="RECHAZADO">Rechazados</option>
           </select>
         </div>
-        <button onclick="abrirModalSolicitud()" class="px-4 py-2 text-sm rounded-xl bg-[#0b2d71] text-white font-medium whitespace-nowrap">
+        <button onclick="abrirModalSolicitud()" class="px-4 py-2 text-sm rounded-xl bg-[#0b2d71] text-white font-semibold whitespace-nowrap">
           Nueva solicitud
         </button>
       </section>
 
       <section id="grid-solicitudes" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></section>
-      <div id="sin-solicitudes" class="hidden text-center py-16 text-sm text-slate-400">No hay solicitudes.</div>
+      <div id="sin-solicitudes" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 py-16 text-center text-sm text-slate-400">No hay solicitudes.</div>
     </main>
 
     <!-- HISTORIAL -->
-    <main id="seccion-historial" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-6">
-      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+    <main id="seccion-historial" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-5">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
             <thead class="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500">
