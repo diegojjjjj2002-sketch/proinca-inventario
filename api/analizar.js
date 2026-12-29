@@ -9,40 +9,44 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { imagenBase64, mimeType, tipo, textoSolicitud } = req.body;
+    const { imagenBase64, mimeType, texto: textoEntrada, tipo } = req.body;
 
     let parts = [];
 
     if (tipo === 'texto_solicitud') {
-      if (!textoSolicitud) {
-        return res.status(400).json({ error: 'No se recibió texto para analizar' });
+      if (!textoEntrada || !textoEntrada.trim()) {
+        return res.status(400).json({ error: 'No se recibió ningún texto para analizar' });
       }
-      const promptTexto = `Eres un asistente de almacén y compras para una empresa de ingeniería y obras (PROINCA).
-Analiza este mensaje de WhatsApp de una solicitud de materiales y extrae todos los datos.
-Devuelve ÚNICAMENTE un JSON válido (sin texto adicional ni markdown) con esta estructura exacta:
+
+      const promptTexto = `Analiza el siguiente mensaje de WhatsApp con una solicitud de compra de materiales para una obra o almacén.
+Devuelve ÚNICAMENTE un JSON válido (sin texto adicional ni bloques markdown) con estas claves exactas:
 {
-  "obra": "nombre de la obra y planta si aparece (ej: ADECUACIÓN DE BAÑO - PLANTA SUPERENVASES)",
-  "solicitante": "nombre de quien solicita (ej: Ing. Yanexys)",
-  "tiempo_requerido": "si dice urgente o hoy devuelve 'Urgente (Hoy)', si no '24 a 48 horas'",
-  "fecha_limite": "si hay una fecha en el texto devuélvela en formato YYYY-MM-DD, si no vacío",
-  "notas_solicitud": "incluye Código, Planta, Supervisora u otros datos relevantes que estén en el mensaje",
+  "codigo_obra": "código de obra en mayúsculas si aparece en el texto (ej: OB-2026-014, COD-123), o cadena vacía si no aparece",
+  "obra": "nombre de la obra, planta o proyecto (o vacío si no se menciona)",
+  "solicitante": "nombre de la persona que solicita (o vacío si no se menciona)",
+  "tiempo": "elige exactamente una de estas opciones según la urgencia: Inmediato (Hoy), 24 a 48 horas, Esta semana, o Programado",
+  "notas": "cualquier detalle adicional relevante (supervisor, planta, marca preferida, observaciones) o vacío",
   "items": [
     {
-      "cantidad": numero_entero_o_decimal,
-      "unidad": "unidad de medida (ej: Unidad, Metro, Saco, Caja, Pieza, Par, etc.)",
-      "descripcion": "descripción clara del material"
+      "nombre": "nombre claro del material o producto",
+      "cantidad": 1,
+      "unidad": "Unidad, Metros, Cajas, Galones, Rollos, Bolsas, etc."
     }
   ]
 }
 
 Mensaje a analizar:
-${textoSolicitud}`;
+"""
+${textoEntrada}
+"""`;
+
       parts = [{ text: promptTexto }];
     } else {
       if (!imagenBase64) {
         return res.status(400).json({ error: 'No se recibió ninguna imagen' });
       }
-      const promptFoto = tipo === 'factura'
+
+      const promptImagen = tipo === 'factura'
         ? `Analiza esta foto de una factura, recibo o compra de materiales. Devuelve ÚNICAMENTE un JSON válido (sin texto adicional ni bloques markdown) con estas claves exactas:
            {
              "donde_se_compro": "nombre de la tienda o proveedor (o vacío si no se ve)",
@@ -59,13 +63,13 @@ ${textoSolicitud}`;
            }`;
 
       parts = [
-        { text: promptFoto },
+        { text: promptImagen },
         { inline_data: { mime_type: mimeType || 'image/jpeg', data: imagenBase64 } }
       ];
     }
 
     const respuesta = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
