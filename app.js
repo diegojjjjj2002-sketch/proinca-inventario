@@ -1,6 +1,3 @@
-// =========================================================
-// PEGA AQUÍ TU LLAVE ANON (eyJ...) DE SUPABASE
-// =========================================================
 const SUPABASE_URL = 'https://fauzuxqqmvbkjjhxfjrw.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZhdXp1eHFxbXZia2pqaHhmanJ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MzgwNDIsImV4cCI6MjExMjQxNDA0Mn0.Jlf0eQpfl2TAwAS2daCKqDnf4MI7tvnISczhCgdePa4';
 // =========================================================
@@ -11,6 +8,8 @@ let productos = [];
 let solicitudes = [];
 let usuarioActual = null;
 let modoVisualizacion = localStorage.getItem('vista_inventario') || 'tarjetas';
+let modoVistaSolicitudes = localStorage.getItem('vista_solicitudes') || 'tarjetas'; // 'tarjetas' | 'obras'
+let codigoObraActivo = 'TODAS';
 
 // Registrar Service Worker para PWA
 if ('serviceWorker' in navigator) {
@@ -25,7 +24,7 @@ function iniciarTema() {
   const icono = document.getElementById('icono-tema');
   if (tema === 'dark') {
     document.documentElement.classList.add('dark');
-    if (icono) icono.className = 'fa-solid fa-sun';
+    if (icono) icono.className = 'fa-solid fa-sun text-xs';
   }
 }
 
@@ -34,7 +33,7 @@ function alternarTema() {
   const esOscuro = html.classList.toggle('dark');
   localStorage.setItem('tema_proinca', esOscuro ? 'dark' : 'light');
   const icono = document.getElementById('icono-tema');
-  if (icono) icono.className = esOscuro ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+  if (icono) icono.className = esOscuro ? 'fa-solid fa-sun text-xs' : 'fa-solid fa-moon text-xs';
 }
 
 // =========================================================
@@ -43,6 +42,7 @@ function alternarTema() {
 async function iniciarApp() {
   iniciarTema();
   actualizarBotonesVista();
+  actualizarBotonesVistaSolicitudes();
   const { data: { session } } = await supabaseClient.auth.getSession();
   manejarSesion(session);
 
@@ -95,8 +95,8 @@ function cambiarVista(vista) {
   const tabSol = document.getElementById('tab-solicitudes');
   const tabHis = document.getElementById('tab-historial');
 
-  const claseActiva = 'py-2.5 border-b-2 border-[#0b2d71] dark:border-[#00a8e8] text-[#0b2d71] dark:text-[#00a8e8] whitespace-nowrap flex items-center';
-  const claseInactiva = 'py-2.5 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap flex items-center';
+  const claseActiva = 'py-2.5 border-b-2 border-[#0b2d71] dark:border-[#00a8e8] text-[#0b2d71] dark:text-[#00a8e8] whitespace-nowrap flex items-center gap-1.5';
+  const claseInactiva = 'py-2.5 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap flex items-center gap-1.5';
 
   secInv.classList.add('hidden');
   secSol.classList.add('hidden');
@@ -130,8 +130,8 @@ function actualizarBotonesVista() {
   const btnT = document.getElementById('btn-vista-tarjetas');
   const btnL = document.getElementById('btn-vista-tabla');
   if (!btnT || !btnL) return;
-  const activo = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-[#0b2d71] dark:text-white shadow-sm transition';
-  const inactivo = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition';
+  const activo = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-[#0b2d71] dark:text-white shadow-sm transition';
+  const inactivo = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition';
   btnT.className = modoVisualizacion === 'tarjetas' ? activo : inactivo;
   btnL.className = modoVisualizacion === 'tabla' ? activo : inactivo;
 }
@@ -207,17 +207,13 @@ function actualizarEstadisticas() {
 
   document.getElementById('pct-bajo').textContent = pctBajo + '%';
   document.getElementById('bar-bajo').style.width = pctBajo + '%';
-
   document.getElementById('pct-optimo').textContent = pctOptimo + '%';
   document.getElementById('bar-optimo').style.width = pctOptimo + '%';
-
   document.getElementById('pct-exceso').textContent = pctExceso + '%';
   document.getElementById('bar-exceso').style.width = pctExceso + '%';
 
   const dotBajo = document.getElementById('dot-bajo');
-  if (dotBajo) {
-    dotBajo.classList.toggle('hidden', bajos === 0);
-  }
+  if (dotBajo) dotBajo.classList.toggle('hidden', bajos === 0);
 }
 
 function actualizarFiltroCategorias() {
@@ -244,9 +240,7 @@ function filtrarPorEstado(estado) {
   });
 
   const activa = document.getElementById('card-' + estado);
-  if (activa && anillos[estado]) {
-    activa.classList.add(...anillos[estado]);
-  }
+  if (activa && anillos[estado]) activa.classList.add(...anillos[estado]);
 
   renderizarProductos();
 }
@@ -498,7 +492,7 @@ document.getElementById('form-producto').addEventListener('submit', async (e) =>
     alert('Error al guardar: ' + err.message);
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Guardar Producto';
+    btn.textContent = 'Guardar';
   }
 });
 
@@ -529,10 +523,10 @@ function abrirModalMovimiento(prodId, tipo) {
   const btn = document.getElementById('btn-confirmar-mov');
   if (tipo === 'ENTRADA') {
     document.getElementById('mov-titulo').textContent = 'Registrar Entrada (+)';
-    btn.className = 'px-5 py-2 text-sm bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold shadow-sm';
+    btn.className = 'px-5 py-2 text-xs bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold shadow-sm';
   } else {
     document.getElementById('mov-titulo').textContent = 'Registrar Salida (-)';
-    btn.className = 'px-5 py-2 text-sm bg-red-600 hover:bg-red-700 text-white rounded-xl font-semibold shadow-sm';
+    btn.className = 'px-5 py-2 text-xs bg-red-600 hover:bg-red-700 text-white rounded-xl font-semibold shadow-sm';
   }
 
   document.getElementById('modal-movimiento').classList.remove('hidden');
@@ -613,7 +607,7 @@ async function cargarHistorial() {
 }
 
 // =========================================================
-// EXPORTAR CSV
+// EXPORTAR CSV (INVENTARIO Y POR CÓDIGO DE OBRA)
 // =========================================================
 function exportarCSV() {
   if (productos.length === 0) return alert('No hay productos para exportar.');
@@ -624,16 +618,43 @@ function exportarCSV() {
     obtenerEstadoStock(p).etiqueta, p.costo_unitario, p.precio_venta, p.proveedor || ''
   ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
 
+  descargarCSV(`inventario_proinca_${new Date().toISOString().slice(0, 10)}.csv`, encabezados, filas);
+}
+
+function exportarSolicitudesPorObraCSV(codigo) {
+  const lista = solicitudes.filter(s => (s.codigo_obra || 'SIN_CODIGO') === codigo);
+  if (lista.length === 0) return alert('No hay solicitudes para este código de obra.');
+
+  const encabezados = ['Fecha', 'Codigo Obra', 'Obra', 'Solicitante', 'Materiales', 'Cantidad', 'Unidad', 'Estado', 'Tienda', 'Precio ($)', 'Comprado Por', 'Notas'];
+  const filas = lista.map(s => [
+    new Date(s.created_at).toLocaleString('es-VE'),
+    s.codigo_obra || 'SIN CÓDIGO',
+    s.obra || '',
+    s.solicitante || '',
+    String(s.descripcion || '').replace(/\n/g, ' | '),
+    s.cantidad ?? '',
+    s.unidad || '',
+    s.estado || '',
+    s.donde_se_compro || '',
+    s.precio_compra ?? '',
+    s.comprado_por || '',
+    s.notas_compra || s.notas_solicitud || ''
+  ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+
+  descargarCSV(`compras_obra_${codigo}_${new Date().toISOString().slice(0, 10)}.csv`, encabezados, filas);
+}
+
+function descargarCSV(nombreArchivo, encabezados, filas) {
   const csv = '\uFEFF' + [encabezados.join(','), ...filas].join('\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
-  link.download = `inventario_proinca_${new Date().toISOString().slice(0, 10)}.csv`;
+  link.download = nombreArchivo;
   link.click();
 }
 
 // =========================================================
-// MÓDULO DE SOLICITUDES DE COMPRA
+// MÓDULO DE SOLICITUDES DE COMPRA + CÓDIGO DE OBRA
 // =========================================================
 function previsualizarFotoGenerica(event, imgId) {
   const file = event.target.files[0];
@@ -646,6 +667,83 @@ async function subirFotoStorage(archivo, prefijo) {
   if (error) throw error;
   const { data } = supabaseClient.storage.from('fotos-inventario').getPublicUrl(nombreLimpio);
   return data.publicUrl;
+}
+
+function cambiarVistaSolicitudes(modo) {
+  modoVistaSolicitudes = modo;
+  localStorage.setItem('vista_solicitudes', modo);
+  actualizarBotonesVistaSolicitudes();
+  renderizarSolicitudes();
+}
+
+function actualizarBotonesVistaSolicitudes() {
+  const btnT = document.getElementById('btn-sol-tarjetas');
+  const btnO = document.getElementById('btn-sol-obras');
+  if (!btnT || !btnO) return;
+  const activo = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-[#0b2d71] dark:text-white shadow-sm transition';
+  const inactivo = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition';
+  btnT.className = modoVistaSolicitudes === 'tarjetas' ? activo : inactivo;
+  btnO.className = modoVistaSolicitudes === 'obras' ? activo : inactivo;
+}
+
+function seleccionarCodigoObra(codigo) {
+  codigoObraActivo = codigo || 'TODAS';
+  const sel = document.getElementById('filtro-codigo-obra');
+  if (sel) sel.value = codigoObraActivo;
+  renderizarSolicitudes();
+}
+
+function actualizarFiltrosCodigoObra() {
+  const sel = document.getElementById('filtro-codigo-obra');
+  const pildoras = document.getElementById('pildoras-obras');
+  const datalist = document.getElementById('lista-codigos-obra');
+
+  const mapaObras = {};
+  solicitudes.forEach(s => {
+    const cod = (s.codigo_obra || '').trim().toUpperCase();
+    if (!cod) return;
+    if (!mapaObras[cod]) mapaObras[cod] = { codigo: cod, obra: s.obra || '', count: 0 };
+    mapaObras[cod].count++;
+  });
+
+  const codigos = Object.keys(mapaObras).sort();
+
+  if (sel) {
+    sel.innerHTML = '<option value="TODAS">Todos los códigos de obra</option>' +
+      codigos.map(c => `<option value="${c}">#${c} (${mapaObras[c].count})</option>`).join('') +
+      '<option value="SIN_CODIGO">Sin código asignado</option>';
+    if (codigos.includes(codigoObraActivo) || codigoObraActivo === 'SIN_CODIGO') {
+      sel.value = codigoObraActivo;
+    } else {
+      codigoObraActivo = 'TODAS';
+      sel.value = 'TODAS';
+    }
+  }
+
+  if (datalist) {
+    datalist.innerHTML = codigos.map(c => `<option value="${c}">${mapaObras[c].obra}</option>`).join('');
+  }
+
+  if (pildoras) {
+    if (codigos.length === 0) {
+      pildoras.innerHTML = '';
+      pildoras.classList.add('hidden');
+    } else {
+      pildoras.classList.remove('hidden');
+      const btnTodas = `
+        <button onclick="seleccionarCodigoObra('TODAS')"
+          class="px-3 py-1 rounded-full text-xs font-semibold transition ${codigoObraActivo === 'TODAS' ? 'bg-[#0b2d71] text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-[#0b2d71]'}">
+          Todas (${solicitudes.length})
+        </button>`;
+      const btnsCodigos = codigos.map(c => `
+        <button onclick="seleccionarCodigoObra('${c}')"
+          class="px-3 py-1 rounded-full text-xs font-semibold transition flex items-center gap-1.5 ${codigoObraActivo === c ? 'bg-[#00a8e8] text-white shadow-xs' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-[#00a8e8]'}">
+          <span class="font-mono">#${c}</span>
+          <span class="px-1.5 py-0.2 rounded-full text-[10px] ${codigoObraActivo === c ? 'bg-white/25 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}">${mapaObras[c].count}</span>
+        </button>`).join('');
+      pildoras.innerHTML = btnTodas + btnsCodigos;
+    }
+  }
 }
 
 async function cargarSolicitudes() {
@@ -665,28 +763,87 @@ async function cargarSolicitudes() {
     badge.classList.toggle('hidden', pendientes === 0);
   }
 
+  actualizarFiltrosCodigoObra();
   renderizarSolicitudes();
+}
+
+function renderizarBannerObra(filtradas) {
+  const banner = document.getElementById('banner-resumen-obra');
+  if (!banner) return;
+
+  if (codigoObraActivo === 'TODAS' || codigoObraActivo === 'SIN_CODIGO' || filtradas.length === 0) {
+    banner.classList.add('hidden');
+    return;
+  }
+
+  const totalSolicitudes = filtradas.length;
+  const totalPendientes = filtradas.filter(s => s.estado === 'PENDIENTE' || s.estado === 'EN_REVISION').length;
+  const totalCompradas = filtradas.filter(s => s.estado === 'COMPRADO' || s.estado === 'ENTREGADO').length;
+  const montoInvertido = filtradas.reduce((acc, s) => acc + (Number(s.precio_compra) || 0), 0);
+  const nombreObra = filtradas[0]?.obra || '';
+
+  banner.classList.remove('hidden');
+  banner.innerHTML = `
+    <div class="bg-gradient-to-r from-[#08225a] via-[#0b2d71] to-[#0077c8] text-white rounded-2xl p-4 sm:p-5 shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-lg bg-white/15 font-mono text-xs font-bold">#${codigoObraActivo}</span>
+          <span class="text-xs text-blue-200 font-medium">Resumen acumulado de obra</span>
+        </div>
+        <h3 class="text-lg font-extrabold mt-1">${nombreObra || 'Obra ' + codigoObraActivo}</h3>
+        <div class="flex flex-wrap gap-4 mt-2 text-xs text-blue-100">
+          <span><b class="text-white">${totalSolicitudes}</b> solicitudes</span>
+          <span><b class="text-amber-300">${totalPendientes}</b> pendientes</span>
+          <span><b class="text-emerald-300">${totalCompradas}</b> compradas/entregadas</span>
+          <span>Invertido: <b class="text-white text-sm">$${montoInvertido.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b></span>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2 shrink-0">
+        <button onclick="exportarSolicitudesPorObraCSV('${codigoObraActivo}')"
+          class="px-3.5 py-2 text-xs font-bold bg-white/15 hover:bg-white/25 rounded-xl transition flex items-center gap-1.5">
+          <i class="fa-solid fa-file-csv"></i>Exportar obra
+        </button>
+        <button onclick="abrirModalSolicitud(null, '${codigoObraActivo}', '${String(nombreObra).replace(/'/g, "\\'")}')"
+          class="px-3.5 py-2 text-xs font-bold bg-[#00a8e8] hover:bg-sky-400 text-white rounded-xl transition flex items-center gap-1.5">
+          <i class="fa-solid fa-plus"></i>Agregar solicitud a #${codigoObraActivo}
+        </button>
+        <button onclick="seleccionarCodigoObra('TODAS')"
+          class="px-3 py-2 text-xs font-semibold bg-white/10 hover:bg-white/20 rounded-xl transition" title="Quitar filtro">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+  `;
 }
 
 function renderizarSolicitudes() {
   const texto = (document.getElementById('buscador-solicitudes')?.value || '').toLowerCase().trim();
   const estadoFiltro = document.getElementById('filtro-estado-solicitud')?.value || 'TODAS';
 
+  actualizarFiltrosCodigoObra();
+
   const filtradas = solicitudes.filter(s => {
+    const cod = (s.codigo_obra || '').trim().toUpperCase();
+    if (codigoObraActivo === 'SIN_CODIGO' && cod !== '') return false;
+    if (codigoObraActivo !== 'TODAS' && codigoObraActivo !== 'SIN_CODIGO' && cod !== codigoObraActivo) return false;
     if (estadoFiltro !== 'TODAS' && s.estado !== estadoFiltro) return false;
     if (texto) {
-      const cadena = `${s.descripcion} ${s.obra} ${s.solicitante} ${s.donde_se_compro || ''} ${s.comprado_por || ''}`.toLowerCase();
+      const cadena = `${s.codigo_obra || ''} ${s.descripcion} ${s.obra} ${s.solicitante} ${s.donde_se_compro || ''} ${s.comprado_por || ''}`.toLowerCase();
       return cadena.includes(texto);
     }
     return true;
   });
 
+  renderizarBannerObra(filtradas);
+
   const grid = document.getElementById('grid-solicitudes');
+  const vistaObras = document.getElementById('vista-obras-solicitudes');
   const vacio = document.getElementById('sin-solicitudes');
   if (!grid || !vacio) return;
 
   if (filtradas.length === 0) {
-    grid.innerHTML = '';
+    grid.classList.add('hidden');
+    if (vistaObras) vistaObras.classList.add('hidden');
     vacio.classList.remove('hidden');
     return;
   }
@@ -701,10 +858,72 @@ function renderizarSolicitudes() {
     RECHAZADO: { label: 'Rechazado', clase: 'bg-red-100 dark:bg-red-950 text-red-700 dark:text-red-400', icono: 'fa-circle-xmark' }
   };
 
+  if (modoVistaSolicitudes === 'obras' && vistaObras) {
+    grid.classList.add('hidden');
+    vistaObras.classList.remove('hidden');
+
+    const grupos = {};
+    filtradas.forEach(s => {
+      const key = (s.codigo_obra || '').trim().toUpperCase() || 'SIN CÓDIGO';
+      if (!grupos[key]) grupos[key] = { codigo: key, obra: s.obra || '', items: [] };
+      grupos[key].items.push(s);
+    });
+
+    vistaObras.innerHTML = Object.values(grupos).map(g => {
+      const invertido = g.items.reduce((acc, s) => acc + (Number(s.precio_compra) || 0), 0);
+      return `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs">
+          <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <button onclick="seleccionarCodigoObra('${g.codigo === 'SIN CÓDIGO' ? 'SIN_CODIGO' : g.codigo}')"
+                class="px-2.5 py-1 rounded-lg bg-[#0b2d71] text-white font-mono text-xs font-bold hover:opacity-90">
+                #${g.codigo}
+              </button>
+              <span class="font-bold text-sm text-slate-800 dark:text-white">${g.obra || 'Sin nombre de obra'}</span>
+              <span class="text-xs text-slate-400">(${g.items.length} solicitudes)</span>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+              <span class="font-bold text-emerald-700 dark:text-emerald-400">Invertido: $${invertido.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+              ${g.codigo !== 'SIN CÓDIGO' ? `<button onclick="exportarSolicitudesPorObraCSV('${g.codigo}')" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800 font-semibold"><i class="fa-solid fa-file-csv mr-1"></i>CSV</button>` : ''}
+            </div>
+          </div>
+          <div class="divide-y divide-slate-100 dark:divide-slate-800">
+            ${g.items.map(s => {
+              const est = estilosEstado[s.estado] || estilosEstado.PENDIENTE;
+              const fecha = new Date(s.created_at).toLocaleDateString('es-VE', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+              return `
+                <div class="p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition">
+                  <div class="space-y-1 flex-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="px-2 py-0.5 text-[11px] font-bold rounded-full ${est.clase}"><i class="fa-solid ${est.icono} mr-1"></i>${est.label}</span>
+                      <span class="text-xs text-slate-400">${fecha}</span>
+                      <span class="text-xs text-slate-500">• Solicita: <b>${s.solicitante}</b></span>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-800 dark:text-white">${String(s.descripcion || '').replace(/\n/g, '<br>')}</p>
+                    ${s.donde_se_compro || s.precio_compra ? `<p class="text-xs text-emerald-700 dark:text-emerald-400">${s.donde_se_compro ? 'Tienda: ' + s.donde_se_compro : ''} ${s.precio_compra ? ' • $' + Number(s.precio_compra).toFixed(2) : ''}</p>` : ''}
+                  </div>
+                  <div class="flex gap-2 shrink-0">
+                    <button onclick="abrirModalGestionCompra('${s.id}')" class="px-3 py-1.5 text-xs font-bold bg-[#0b2d71] text-white rounded-xl">Gestionar</button>
+                    <button onclick="abrirModalSolicitud('${s.id}')" class="px-2.5 py-1.5 text-xs bg-slate-100 dark:bg-slate-800 rounded-xl"><i class="fa-solid fa-pen"></i></button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+    return;
+  }
+
+  if (vistaObras) vistaObras.classList.add('hidden');
+  grid.classList.remove('hidden');
+
   grid.innerHTML = filtradas.map(s => {
     const est = estilosEstado[s.estado] || estilosEstado.PENDIENTE;
     const fechaCreacion = new Date(s.created_at).toLocaleDateString('es-VE', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
     const esUrgente = String(s.tiempo_requerido || '').toLowerCase().includes('hoy') || String(s.tiempo_requerido || '').toLowerCase().includes('urgente');
+    const codObra = (s.codigo_obra || '').trim().toUpperCase();
 
     const bloqueCompra = (s.estado === 'COMPRADO' || s.estado === 'ENTREGADO' || s.donde_se_compro || s.precio_compra || s.foto_compra_url) ? `
       <div class="mt-3 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50 text-xs space-y-1">
@@ -734,6 +953,15 @@ function renderizarSolicitudes() {
             </span>
             <span class="text-[11px] text-slate-400">${fechaCreacion}</span>
           </div>
+
+          ${codObra ? `
+            <div class="mb-2">
+              <button onclick="seleccionarCodigoObra('${codObra}')" title="Filtrar todas las solicitudes de esta obra"
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#0b2d71]/10 dark:bg-[#00a8e8]/15 text-[#0b2d71] dark:text-[#00a8e8] font-mono text-[11px] font-bold hover:bg-[#0b2d71] hover:text-white transition">
+                <i class="fa-solid fa-hashtag text-[10px]"></i>${codObra}
+              </button>
+            </div>
+          ` : ''}
 
           <div class="font-bold text-slate-800 dark:text-white leading-snug text-sm">${descripcionFormateada}</div>
 
@@ -816,7 +1044,7 @@ function parsearLineasGuardadas(descripcion, cantidadFallback, unidadFallback) {
   });
 }
 
-function abrirModalSolicitud(id = null) {
+function abrirModalSolicitud(id = null, codigoPrefill = '', obraPrefill = '') {
   document.getElementById('form-solicitud').reset();
   document.getElementById('sol-id').value = '';
   document.getElementById('sol-foto-actual').value = '';
@@ -835,6 +1063,8 @@ function abrirModalSolicitud(id = null) {
     if (!s) return;
     document.getElementById('modal-solicitud-titulo').textContent = 'Editar Solicitud';
     document.getElementById('sol-id').value = s.id;
+    const codInput = document.getElementById('sol-codigo-obra');
+    if (codInput) codInput.value = s.codigo_obra || '';
     document.getElementById('sol-tiempo').value = s.tiempo_requerido || '24 a 48 horas';
     document.getElementById('sol-fecha-limite').value = s.fecha_limite || '';
     document.getElementById('sol-obra').value = s.obra || '';
@@ -847,6 +1077,9 @@ function abrirModalSolicitud(id = null) {
     const items = parsearLineasGuardadas(s.descripcion, s.cantidad, s.unidad);
     items.forEach(it => agregarFilaItemSolicitud(it.cantidad, it.unidad, it.descripcion));
   } else {
+    const codInput = document.getElementById('sol-codigo-obra');
+    if (codInput && codigoPrefill) codInput.value = codigoPrefill;
+    if (obraPrefill) document.getElementById('sol-obra').value = obraPrefill;
     agregarFilaItemSolicitud(1, 'Unidad', '');
   }
 
@@ -884,7 +1117,10 @@ document.getElementById('form-solicitud').addEventListener('submit', async (e) =
     const archivo = document.getElementById('sol-foto').files[0];
     if (archivo) fotoUrl = await subirFotoStorage(archivo, 'sol');
 
+    const codigoObraVal = (document.getElementById('sol-codigo-obra')?.value || '').trim().toUpperCase();
+
     const datos = {
+      codigo_obra: codigoObraVal || null,
       descripcion: descripcionCompleta,
       cantidad: items.length === 1 ? items[0].cantidad : items.length,
       unidad: items.length === 1 ? items[0].unidad : 'Ítems',
@@ -912,7 +1148,7 @@ document.getElementById('form-solicitud').addEventListener('submit', async (e) =
     alert('Error al guardar solicitud: ' + err.message);
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Enviar Solicitud';
+    btn.textContent = 'Enviar';
   }
 });
 
@@ -933,6 +1169,7 @@ function abrirModalGestionCompra(id) {
   document.getElementById('gest-id').value = s.id;
   document.getElementById('gest-foto-actual').value = s.foto_compra_url || '';
   document.getElementById('gest-resumen').innerHTML = `
+    ${s.codigo_obra ? `<span class="inline-block mb-1 px-2 py-0.5 rounded-md bg-[#0b2d71] text-white font-mono text-[10px] font-bold">#${s.codigo_obra}</span>` : ''}
     <p class="font-bold text-slate-800 dark:text-white">${String(s.descripcion || '').replace(/\n/g, '<br>')}</p>
     <p class="text-xs text-slate-500 dark:text-slate-400 mt-1"><b>Cant:</b> ${s.cantidad} ${s.unidad} • <b>Obra:</b> ${s.obra} • <b>Solicita:</b> ${s.solicitante}</p>
   `;
@@ -985,7 +1222,7 @@ document.getElementById('form-gestion-compra').addEventListener('submit', async 
     alert('Error al guardar seguimiento: ' + err.message);
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Guardar Seguimiento';
+    btn.textContent = 'Guardar';
   }
 });
 
@@ -1044,8 +1281,8 @@ async function analizarFotoConIA(tipo) {
 
 async function analizarTextoSolicitudIA() {
   const textarea = document.getElementById('sol-texto-ia');
-  const textoSolicitud = (textarea?.value || '').trim();
-  if (!textoSolicitud) {
+  const texto = (textarea?.value || '').trim();
+  if (!texto) {
     return alert('Primero pega el mensaje de WhatsApp en el recuadro.');
   }
 
@@ -1058,22 +1295,26 @@ async function analizarTextoSolicitudIA() {
     const resp = await fetch('/api/analizar', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ tipo: 'texto_solicitud', textoSolicitud })
+      body: JSON.stringify({ tipo: 'texto_solicitud', texto })
     });
 
     const datos = await resp.json();
     if (!resp.ok) throw new Error(datos.error || 'No se pudo analizar el mensaje');
 
+    const codInput = document.getElementById('sol-codigo-obra');
+    if (codInput && datos.codigo_obra) codInput.value = String(datos.codigo_obra).trim().toUpperCase();
     if (datos.obra) document.getElementById('sol-obra').value = datos.obra;
     if (datos.solicitante) document.getElementById('sol-solicitante').value = datos.solicitante;
-    if (datos.notas_solicitud) document.getElementById('sol-notas').value = datos.notas_solicitud;
+    if (datos.notas || datos.notas_solicitud) document.getElementById('sol-notas').value = datos.notas || datos.notas_solicitud;
     if (datos.fecha_limite) document.getElementById('sol-fecha-limite').value = datos.fecha_limite;
 
-    if (datos.tiempo_requerido && (datos.tiempo_requerido.toLowerCase().includes('hoy') || datos.tiempo_requerido.toLowerCase().includes('urgente'))) {
+    const tiempoIA = datos.tiempo || datos.tiempo_requerido || '';
+    if (tiempoIA) {
       const sel = document.getElementById('sol-tiempo');
       if (sel) {
-        const optUrg = [...sel.options].find(o => o.value.toLowerCase().includes('hoy') || o.value.toLowerCase().includes('urgente'));
-        if (optUrg) sel.value = optUrg.value;
+        const opt = [...sel.options].find(o => o.value.toLowerCase() === tiempoIA.toLowerCase()) ||
+          [...sel.options].find(o => o.value.toLowerCase().includes(tiempoIA.toLowerCase().split(' ')[0]));
+        if (opt) sel.value = opt.value;
       }
     }
 
@@ -1081,7 +1322,7 @@ async function analizarTextoSolicitudIA() {
     if (cont && Array.isArray(datos.items) && datos.items.length > 0) {
       cont.innerHTML = '';
       datos.items.forEach(item => {
-        agregarFilaItemSolicitud(item.cantidad || 1, item.unidad || 'Unidad', item.descripcion || '');
+        agregarFilaItemSolicitud(item.cantidad || 1, item.unidad || 'Unidad', item.nombre || item.descripcion || '');
       });
     }
   } catch (err) {
